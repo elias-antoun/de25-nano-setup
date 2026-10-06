@@ -196,6 +196,12 @@ then `npm test`. The tests serve the folder on `127.0.0.1:4173` themselves.
 folder>"` re-extracts every screenshot from the Terasic PDFs and redraws the System
 Builder outlines. It stops if a figure's size changed in a re-issued manual.
 
+**Analytics.** Cloudflare Web Analytics, with the same site token as the DE10-Lite guide
+(`b46c673f…`). It is cookieless and collects no personal data. The tag is skipped on
+`localhost`/`127.0.0.1`, so local previews and test runs are not counted. Once the page
+is hosted under `elias-antoun.github.io/de25-nano-setup/`, filter the dashboard by that
+path to separate it from the DE10-Lite numbers.
+
 **Hosting later.** Publish a GitHub release with the zip attached under the exact name
 `DE25_Nano_Setup.zip`. Change the button's `href` to
 `https://github.com/elias-antoun/de25-nano-setup/releases/latest/download/DE25_Nano_Setup.zip`,
