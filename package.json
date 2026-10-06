@@ -1,0 +1,12 @@
+{
+  "name": "de25-nano-setup",
+  "private": true,
+  "description": "DE25-Nano setup and lab guide",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

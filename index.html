@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DE25-Nano Guide</title>
+<meta name="description" content="Set up the DE25-Nano FPGA board with Quartus Prime Pro 25.1.1, then build, compile and program a project. Notre Dame University - Louaize.">
+<meta name="author" content="Elias Antoun">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DE25-Nano Guide">
+<meta property="og:description" content="Set up the DE25-Nano FPGA board with Quartus Prime Pro 25.1.1, then build, compile and program a project.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E3C6E'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2322C55E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 76px;
+    --r1: 7px;  --r2: 11px; --r3: 16px;
+
+    --paper: #FAFBFD;
+    --surface: #FFFFFF;
+    --sunken: #F1F4F9;
+    --ink: #121B2C;
+    --muted: #5B6880;
+    --faint: #8892A6;
+    --line: #E4E9F1;
+    --hair: #EDF0F6;
+    --navy: #16305C;
+    --navy-deep: #0B1B38;
+    --silk: #EDF2F9;
+    --silk-muted: #A9B9D2;
+    --led: #E5382A;
+    --seg-off: rgba(229, 56, 42, 0.11);
+    --ok: #16764A;
+    --ok-bg: #E7F3EC;
+    --warn-ink: #8A5400;
+    --warn-bg: #FCF3E2;
+    --code-bg: #F2F5FA;
+    --focus: #C98418;
+    --shadow-sm: 0 1px 2px rgba(18, 27, 44, 0.05), 0 2px 6px rgba(18, 27, 44, 0.04);
+    --shadow-md: 0 2px 6px rgba(18, 27, 44, 0.05), 0 12px 32px rgba(18, 27, 44, 0.08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0A1120;
+      --surface: #121B2C;
+      --sunken: #0E1726;
+      --ink: #E7EDF7;
+      --muted: #9BA8BF;
+      --faint: #6E7B93;
+      --line: #22304A;
+      --hair: #1A2437;
+      --navy: #142A4E;
+      --navy-deep: #081428;
+      --silk: #E7EDF7;
+      --silk-muted: #9DAEC9;
+      --led: #FF4837;
+      --seg-off: rgba(255, 72, 55, 0.13);
+      --ok: #64D59C;
+      --ok-bg: #0F2B1D;
+      --warn-ink: #F0C583;
+      --warn-bg: #2C2211;
+      --code-bg: #172131;
+      --focus: #E0A43A;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%; scroll-behavior: smooth;
+    scroll-padding-top: 66px; scroll-padding-bottom: 88px;
+  }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 1.0625rem/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+  h1, h2, h3 { font-weight: 700; }
+  h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 var(--s2); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: absolute; left: 0; top: 0; z-index: 50; transform: translateY(-150%);
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow-md);
+    padding: var(--s3) var(--s5); border-radius: 0 0 var(--r1) 0; font-weight: 700;
+  }
+  .skip:focus { transform: translateY(0); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; color: var(--silk);
+    background: linear-gradient(168deg, var(--navy) 0%, var(--navy-deep) 100%);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 15% 0%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 80% at 15% 0%, #000 20%, transparent 78%);
+  }
+  .hero-inner { position: relative; max-width: 800px; margin: 0 auto; padding: var(--s8) var(--s5) var(--s8); }
+  .eyebrow {
+    font: 500 0.74rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--silk-muted); margin: 0 0 var(--s5);
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.15rem); line-height: 1.04;
+    letter-spacing: -0.028em; margin: 0 0 var(--s4);
+  }
+  .lede { max-width: 44ch; font-size: 1.14rem; line-height: 1.55; color: var(--silk-muted); margin: 0 0 var(--s4); }
+  .byline { font: 400 0.9rem/1 var(--mono); color: var(--silk-muted); margin: 0 0 var(--s6); }
+  .byline strong { color: var(--silk); font-weight: 500; }
+  .download {
+    display: inline-block; background: var(--silk); color: var(--navy-deep);
+    font-weight: 700; text-decoration: none; padding: 15px var(--s6);
+    border-radius: var(--r1); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 22px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .download:hover { background: #FFFFFF; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 12px 28px rgba(0,0,0,.26); }
+  .download:active { transform: translateY(0); }
+  .download-note { font: 400 0.85rem/1.5 var(--mono); color: var(--silk-muted); margin: var(--s4) 0 0; }
+
+  /* ---------- Hero logo plate ---------- */
+  .hero-logos { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s7); }
+  .hero-logos-label {
+    font: 500 0.7rem/1 var(--mono); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--silk-muted);
+  }
+  /* The marks sit on white so their own navy stays legible against the hero and
+     survives dark mode -- recolouring someone else's trademark is not ours to do. */
+  .logo-plate {
+    display: inline-flex; align-items: center; gap: var(--s5);
+    background: #FFFFFF; border-radius: var(--r2); padding: 10px var(--s4);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 6px 18px rgba(0, 0, 0, 0.16);
+  }
+  .logo-plate a { display: block; line-height: 0; opacity: 0.92; transition: opacity 0.15s; }
+  .logo-plate a:hover { opacity: 1; }
+  .logo-plate img { display: block; width: auto; }
+  .logo-terasic { height: 22px; }
+  .logo-altera { height: 30px; }
+  @media (max-width: 460px) {
+    .logo-plate { gap: var(--s4); padding: 9px var(--s3); }
+    .logo-terasic { height: 19px; }
+    .logo-altera { height: 26px; }
+  }
+
+  /* ---------- Sticky sub-nav ---------- */
+  .subnav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--hair);
+  }
+  @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+    .subnav { background: var(--paper); }
+  }
+  .subnav-inner {
+    max-width: 800px; margin: 0 auto; padding: 0 var(--s5);
+    display: flex; align-items: center; gap: var(--s1); min-height: 54px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .subnav-inner::-webkit-scrollbar { display: none; }
+  .brand {
+    flex: none; font: 700 0.9rem/1 var(--sans); color: var(--ink);
+    padding-right: var(--s4); margin-right: var(--s3); border-right: 1px solid var(--line);
+  }
+  .brand-sep { color: var(--faint); font-weight: 400; margin: 0 3px; }
+  @media (max-width: 1000px) { .brand { display: none; } }
+  .subnav a {
+    flex: none; text-decoration: none; color: var(--muted);
+    font-size: 0.92rem; font-weight: 700; padding: 7px var(--s3);
+    border-radius: var(--r1); white-space: nowrap; transition: color 0.15s, background 0.15s;
+  }
+  .subnav a:hover { color: var(--ink); background: var(--sunken); }
+  .subnav a[aria-current="true"] { color: var(--ink); background: var(--sunken); }
+  .tally {
+    margin-left: auto; flex: none; position: sticky; right: 0;
+    padding: 7px 0 7px var(--s4); background: var(--paper);
+    box-shadow: -12px 0 10px -8px var(--paper);
+    font: 500 0.82rem/1 var(--mono); color: var(--faint);
+  }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 800px; margin: 0 auto; padding: var(--s8) var(--s5) var(--s8); }
+  main > section + section { margin-top: var(--s8); }
+  .sub { color: var(--muted); margin: 0 0 var(--s6); max-width: 62ch; }
+
+  /* ---------- Settings card ---------- */
+  .config {
+    background: var(--surface); border-radius: var(--r3);
+    box-shadow: var(--shadow-sm); padding: var(--s6);
+  }
+  .config h2 { font-size: 1.2rem; }
+  .config .sub { margin-bottom: var(--s5); font-size: 0.97rem; }
+  .fields { display: grid; gap: var(--s5); }
+  @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; } .field.wide { grid-column: 1 / -1; } }
+  .field label {
+    display: block; font: 500 0.74rem/1 var(--mono); letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--faint); margin-bottom: var(--s2);
+  }
+  .field .tip { display: block; font-weight: 400; color: var(--muted); font-size: 0.87rem; line-height: 1.5; margin-bottom: var(--s3); }
+  .field input {
+    width: 100%; font: 400 0.92rem/1.4 var(--mono);
+    padding: 11px var(--s3); border: 1px solid var(--line); border-radius: var(--r1);
+    background: var(--sunken); color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .field input:hover { border-color: var(--faint); }
+  .field input:focus { background: var(--surface); }
+  .field input[aria-invalid="true"] { border-color: #D9A441; background: var(--warn-bg); }
+  .flag {
+    display: none; margin: var(--s2) 0 0; padding: var(--s3) var(--s4); font-size: 0.86rem; line-height: 1.5;
+    background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--r1);
+  }
+  .flag.show { display: block; }
+  .config-actions { margin-top: var(--s5); }
+  .btn-quiet {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    border-radius: var(--r1); padding: 8px var(--s4);
+    font: 700 0.85rem/1 var(--sans); cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .btn-quiet:hover { color: var(--ink); border-color: var(--faint); background: var(--surface); }
+
+  /* ---------- Phase headers ---------- */
+  .phase-head { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s2); }
+  .badge {
+    flex: none; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .phase-meta { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; margin: 0 0 var(--s7); }
+  .count { font: 500 0.82rem/1 var(--mono); color: var(--faint); }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: var(--s5);
+    position: relative; padding-bottom: var(--s8);
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step:not(:last-child)::before {
+    content: ""; position: absolute; left: 16px; top: 44px; bottom: var(--s4);
+    width: 1px; background: var(--line);
+  }
+  .led {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font: 500 0.85rem/1 var(--mono); background: var(--sunken); color: var(--faint);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  }
+  .step.done .led {
+    background: var(--led); color: #FFFFFF; box-shadow: 0 0 0 4px var(--seg-off);
+  }
+  .step h3 { font-size: 1.16rem; line-height: 1.35; letter-spacing: -0.01em; margin: 3px 0 var(--s3); }
+  .step p { margin: 0 0 var(--s3); }
+  .step ol, .step ul { margin: 0 0 var(--s3); padding-left: 1.3em; }
+  .step li + li { margin-top: var(--s2); }
+  .why { color: var(--muted); font-size: 0.95rem; }
+  .why strong { color: var(--ink); }
+
+  .path {
+    display: flex; align-items: stretch; border-radius: var(--r1);
+    background: var(--code-bg); margin: 0 0 var(--s3); overflow: hidden;
+  }
+  .path code {
+    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+    padding: 11px var(--s4); font: 400 0.86rem/1.5 var(--mono);
+  }
+  .path .copy {
+    flex: none; border: 0; border-left: 1px solid var(--line); background: transparent;
+    color: var(--muted); font: 700 0.82rem/1 var(--sans); padding: 0 var(--s4);
+    min-width: 74px; cursor: pointer; transition: color 0.15s, background 0.15s;
+  }
+  .path .copy:hover { color: var(--ink); background: var(--surface); }
+  code.inline {
+    background: var(--code-bg); border-radius: 4px; padding: 2px 6px;
+    font: 400 0.87em/1.4 var(--mono);
+  }
+  .ui { font-weight: 700; }
+
+  .done-toggle {
+    display: inline-flex; align-items: center; gap: var(--s3);
+    font-weight: 700; font-size: 0.95rem; cursor: pointer; user-select: none;
+    margin-top: var(--s1); padding: var(--s2) 0; color: var(--muted);
+    transition: color 0.15s;
+  }
+  .done-toggle:hover { color: var(--ink); }
+  .step.done .done-toggle { color: var(--ink); }
+  .done-toggle input { width: 19px; height: 19px; margin: 0; accent-color: var(--led); cursor: pointer; }
+
+  /* ---------- Screenshots ---------- */
+  figure.shot { margin: var(--s3) 0 var(--s1); max-width: 540px; }
+  figure.shot.wide { max-width: 100%; }
+  figure.shot a { display: block; border-radius: var(--r2); }
+  figure.shot img {
+    max-width: 100%; height: auto; display: block; background: #FFFFFF;
+    border: 1px solid var(--line); border-radius: var(--r2); box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.18s, border-color 0.18s;
+  }
+  figure.shot a:hover img { border-color: var(--faint); box-shadow: var(--shadow-md); }
+  figure.shot figcaption { margin-top: var(--s3); font-size: 0.85rem; line-height: 1.55; color: var(--muted); }
+  ol.walk { margin: 0 0 var(--s4); padding-left: 1.35em; }
+  ol.walk > li { margin-top: var(--s6); }
+  ol.walk > li:first-child { margin-top: var(--s3); }
+  ol.walk > li > p { margin: 0; }
+  ol.walk > li::marker { color: var(--faint); font-family: var(--mono); font-size: 0.9em; }
+  .credit-line { font-size: 0.85rem; color: var(--faint); margin: var(--s1) 0 var(--s4); }
+
+  /* ---------- Board reference ---------- */
+  figure.board { margin: 0; }
+  figure.board img {
+    width: 100%; height: auto; display: block; background: #FFFFFF;
+    border: 1px solid var(--line); border-radius: var(--r3); box-shadow: var(--shadow-sm);
+  }
+  figure.board figcaption { margin-top: var(--s3); font-size: 0.85rem; color: var(--faint); }
+  .facts { margin: var(--s6) 0 0; display: grid; gap: var(--s3) var(--s5); font-size: 0.95rem; }
+  @media (min-width: 560px) { .facts { grid-template-columns: auto 1fr; } }
+  .facts dt { font: 500 0.74rem/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .facts dd { margin: 0; color: var(--muted); }
+
+  /* ---------- Signals ---------- */
+  .callout { background: var(--warn-bg); border-radius: var(--r2); padding: var(--s5) var(--s6) var(--s6); margin: 0 0 var(--s7); }
+  .callout h3 {
+    margin: 0 0 var(--s4); font: 500 0.74rem/1 var(--mono); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--warn-ink);
+  }
+  .callout dl { margin: 0; display: grid; gap: var(--s4); }
+  .callout dt { font-weight: 700; font-size: 0.97rem; }
+  .callout dd { margin: var(--s1) 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--muted); }
+  .callout dd code.inline { background: rgba(0, 0, 0, 0.05); }
+
+  h3.sig { font-size: 1.1rem; letter-spacing: -0.01em; margin: var(--s7) 0 var(--s3); }
+  .segmap { display: grid; gap: var(--s5); align-items: start; margin: 0 0 var(--s4); }
+  @media (min-width: 580px) { .segmap { grid-template-columns: 160px minmax(0, 1fr); gap: var(--s7); } }
+  .segmap svg { width: 100%; max-width: 160px; height: auto; display: block; }
+  .segfill { fill: var(--led); }
+  .seglabel { fill: var(--muted); font: 500 11px var(--mono); }
+
+  table.bits { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  table.bits th {
+    text-align: left; padding: 0 var(--s5) var(--s2) 0; border-bottom: 1px solid var(--line);
+    font: 500 0.7rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint);
+  }
+  table.bits td { text-align: left; padding: var(--s3) var(--s5) var(--s3) 0; border-bottom: 1px solid var(--hair); color: var(--muted); }
+  table.bits td:first-child { color: var(--ink); }
+  table.bits tr:last-child td { border-bottom: 0; }
+  table.bits code { font: 400 0.87rem/1.4 var(--mono); }
+
+  pre.code {
+    background: var(--code-bg); border-radius: var(--r2); padding: var(--s5);
+    overflow-x: auto; margin: 0 0 var(--s4); color: var(--ink);
+    font: 400 0.85rem/1.7 var(--mono);
+  }
+
+  /* ---------- Help ---------- */
+  details { border-top: 1px solid var(--hair); }
+  details:last-of-type { border-bottom: 1px solid var(--hair); }
+  summary {
+    cursor: pointer; font-weight: 700; list-style: none; padding: var(--s5) 0;
+    display: flex; justify-content: space-between; align-items: center; gap: var(--s4);
+    transition: color 0.15s;
+  }
+  summary:hover { color: var(--led); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 400 1.35rem/1 var(--mono); color: var(--faint); }
+  details[open] summary { color: var(--ink); }
+  details[open] summary::after { content: "\2212"; }
+  details ol, details ul { margin: 0 0 var(--s5); padding-left: 1.3em; color: var(--muted); }
+  details li + li { margin-top: var(--s3); }
+  details p { margin: 0 0 var(--s5); color: var(--muted); }
+  details .path { margin: var(--s3) 0 0; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    max-width: 800px; margin: 0 auto; padding: var(--s7) var(--s5) var(--s8);
+    border-top: 1px solid var(--hair); color: var(--muted); font-size: 0.9rem; line-height: 1.65;
+  }
+  footer p { margin: 0 0 var(--s3); }
+  .foot-by { color: var(--ink); font-size: 1rem; margin-bottom: var(--s2); }
+  .copyright { margin: var(--s6) 0 0; font: 400 0.82rem/1 var(--mono); color: var(--faint); }
+
+  /* ---------- Sticky step bar ---------- */
+  .stepbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(18, 27, 44, 0.09);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+    .stepbar { background: var(--surface); }
+  }
+  .stepbar[hidden] { display: none; }
+  .stepbar-inner {
+    max-width: 800px; margin: 0 auto; padding: var(--s3) var(--s5);
+    display: flex; align-items: center; gap: var(--s4); min-height: 66px;
+  }
+  .sb-hex {
+    flex: none; background: var(--navy-deep); border-radius: var(--r1);
+    padding: 6px var(--s2); line-height: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  }
+  .sb-hex svg { display: block; width: 90px; height: auto; }
+  .seg { fill: var(--seg-off); transition: fill 0.18s; }
+  .seg.on { fill: var(--led); filter: drop-shadow(0 0 4px rgba(229, 56, 42, 0.55)); }
+  .sb-where { flex: 1; min-width: 0; line-height: 1.35; }
+  #sbtitle {
+    display: block; font-weight: 700; font-size: 0.97rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sb-sub {
+    display: block; font: 400 0.8rem/1.5 var(--mono); color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sb-btn {
+    flex: none; border: 0; border-radius: var(--r1); cursor: pointer;
+    background: var(--navy); color: #FFFFFF; font: 700 0.92rem/1 var(--sans);
+    padding: 13px var(--s5); transition: background 0.15s, transform 0.12s;
+  }
+  .sb-btn:hover { background: var(--navy-deep); }
+  .sb-btn:active { transform: translateY(1px); }
+  .sb-btn.ghost { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .sb-btn.ghost:hover { background: var(--sunken); color: var(--ink); }
+  .sb-btn[disabled] { opacity: 0.5; cursor: default; }
+  .sb-btn[disabled]:active { transform: none; }
+
+  @media (max-width: 860px) {
+    .hero-inner { padding: var(--s7) var(--s4) var(--s7); }
+    main { padding: var(--s7) var(--s4) var(--s7); }
+    footer { padding: var(--s6) var(--s4) var(--s7); }
+    .subnav-inner { padding: 0 var(--s4); }
+    .stepbar-inner { padding: var(--s3) var(--s4); }
+    .config { padding: var(--s5); }
+    main > section + section { margin-top: var(--s7); }
+    .step { padding-bottom: var(--s7); }
+  }
+  @media (max-width: 460px) {
+    .stepbar-inner { gap: var(--s3); }
+    .sb-btn { padding: 13px var(--s3); font-size: 0.88rem; }
+    .sb-hex { padding: 5px 6px; }
+    .sb-hex svg { width: 64px; }
+    #sbtitle { font-size: 0.91rem; }
+    .sb-sub { font-size: 0.76rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  @media print {
+    .subnav, .stepbar, .download, .done-toggle, .copy, .config-actions, .btn-quiet, .skip { display: none !important; }
+    .hero { background: none; color: #000; }
+    .hero::before { display: none; }
+    .hero-inner { padding: 0 0 var(--s5); }
+    .eyebrow, .lede, .byline, .download-note { color: #333; }
+    body { background: #fff; font-size: 10.5pt; }
+    main, footer { padding-top: var(--s5); padding-bottom: 0; }
+    details { border: 0; }
+    details > *:not(summary) { display: block !important; }
+    .step { page-break-inside: avoid; }
+    .config, figure.shot img, figure.board img { box-shadow: none; }
+    .path code { white-space: pre-wrap; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="hero-inner">
+      <p class="eyebrow">Notre Dame University &ndash; Louaize</p>
+      <h1>DE25-Nano Guide</h1>
+      <p class="lede">Set up the board with Quartus Prime Pro 25.1.1, then build, compile and program your first project.</p>
+      <p class="byline">Written by <strong>Elias Antoun</strong></p>
+      <!-- Served from this folder while the guide runs on localhost; build it with
+           scripts/build-zip.sh. Once the site is hosted, point this at the release asset. -->
+      <a class="download" href="downloads/DE25_Nano_Setup.zip">Download setup zip</a>
+      <p class="download-note">The DE25-Nano System Builder. About 29&nbsp;MB.</p>
+
+      <div class="hero-logos">
+        <span class="hero-logos-label">Board and tools by</span>
+        <span class="logo-plate">
+          <a href="https://www.terasic.com.tw/" target="_blank" rel="noopener">
+            <img class="logo-terasic" src="img/logo-terasic.png" width="134" height="48" loading="lazy" decoding="async" alt="Terasic">
+          </a>
+          <a href="https://www.altera.com/" target="_blank" rel="noopener">
+            <img class="logo-altera" src="img/logo-altera.png" width="165" height="68" loading="lazy" decoding="async" alt="Altera, an Intel company">
+          </a>
+        </span>
+      </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Sections">
+  <div class="subnav-inner">
+    <span class="brand">DE25-Nano <span class="brand-sep">&middot;</span> Elias Antoun</span>
+    <a href="#board">Board</a>
+    <a href="#setup">Setup</a>
+    <a href="#lab">Lab</a>
+    <a href="#signals">Signals</a>
+    <a href="#help">Help</a>
+    <span class="tally" id="tally"></span>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ============ BOARD ============ -->
+  <section id="board" aria-labelledby="board-h">
+    <h2 id="board-h">The board</h2>
+    <p class="sub">Where everything is, for when an instruction says "the USB-Blaster port" and you are staring at the hardware.</p>
+    <figure class="board">
+      <img src="img/board.png" width="1135" height="725" loading="lazy" decoding="async"
+           alt="Top view of the DE10-Lite board with labels: 2x20 GPIO and Altera MAX 10 10M50DAF484C7G across the top, Accelerometer and 4-bit resistor VGA upper right, Arduino connector, 5V power USB-Blaster and 64MB SDRAM down the left side, 5V/GND 2-pin header and six 7-segment displays along the bottom left, and ten switches, ten LEDs and two buttons along the bottom right.">
+      <figcaption>DE10-Lite, top view. Figure 1-2 from the Terasic user manual.</figcaption>
+    </figure>
+    <dl class="facts">
+      <dt>FPGA</dt><dd>Altera MAX 10, <code class="inline">10M50DAF484C7G</code></dd>
+      <dt>Inputs</dt><dd>10 slide switches (<code class="inline">SW</code>), 2 push buttons (<code class="inline">KEY</code>)</dd>
+      <dt>Outputs</dt><dd>10 red LEDs (<code class="inline">LEDR</code>), 6 seven-segment displays (<code class="inline">HEX</code>)</dd>
+      <dt>Programming</dt><dd>USB-Blaster over connector <code class="inline">J3</code>, which also powers the board</dd>
+      <dt>Status LEDs</dt><dd><code class="inline">D4</code> Power Good &middot; <code class="inline">D2</code> CONF_DONE, lights once a design is loaded</dd>
+    </dl>
+  </section>
+
+  <section class="config" aria-labelledby="cfg-h">
+    <h2 id="cfg-h">Your folders</h2>
+    <p class="sub">Fill these in once. Every path on this page updates to match, so you can copy them straight into Windows.</p>
+    <div class="fields">
+      <div class="field wide">
+        <label for="qdir">Quartus installation folder</label>
+        <span class="tip">The default for 25.1std is shown. Pasting a path that ends in <code class="inline">\quartus\bin64</code> also works.</span>
+        <input id="qdir" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+      </div>
+      <div class="field">
+        <label for="pdir">Project folder</label>
+        <span class="tip">Where System Builder writes your project.</span>
+        <input id="pdir" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+        <p class="flag" id="pflag">This path contains a space. Quartus and System Builder are unreliable with spaces in paths &mdash; use something like <code class="inline">C:\fpga\adder_top</code>.</p>
+      </div>
+      <div class="field">
+        <label for="pname">Project name</label>
+        <span class="tip">Becomes the top-level entity name.</span>
+        <input id="pname" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+        <p class="flag" id="nflag">Use letters, digits and underscores only, starting with a letter. This name must match the module name inside your design file exactly.</p>
+      </div>
+    </div>
+    <div class="config-actions">
+      <button class="btn-quiet" type="button" id="cfgreset">Reset to defaults</button>
+    </div>
+  </section>
+
+  <!-- ============ PHASE 1 ============ -->
+  <section id="setup" aria-labelledby="setup-h">
+    <div class="phase-head">
+      <h2 id="setup-h">Setup</h2>
+      <span class="badge">Once per PC</span>
+    </div>
+    <p class="sub">Installs the tools that let Quartus talk to the DE10-Lite. You only do this the first time.</p>
+    <div class="phase-meta">
+      <span class="count" data-count="setup"></span>
+      <button class="btn-quiet" type="button" data-reset="setup">Clear these steps</button>
+    </div>
+
+    <ol class="steps" data-phase="setup">
+      <li class="step">
+        <div class="led" aria-hidden="true">1</div>
+        <div>
+          <h3>Install Quartus Prime Lite</h3>
+          <p>Download and install <a href="https://www.altera.com/downloads/fpga-development-tools/quartus-prime-lite-edition-design-software-version-25-1-windows">Quartus Prime Lite 25.1std for Windows</a>. The Lite edition is free and needs no licence.</p>
+          <p><strong>Tick MAX 10 FPGA in the device family list while installing.</strong> This is the one that catches people: Quartus installs quite happily without it and then cannot compile for the board at all. The DE10-Lite's chip is a MAX 10, <code class="inline">10M50DAF484C7G</code>.</p>
+          <p class="why">Already installed Quartus without it? You do not need to start over &mdash; <span class="ui">Tools &#9656; Install Devices</span> adds a device family to an existing installation. A different Quartus version is fine too; set <a href="#cfg-h">your Quartus folder</a> above and every path on this page follows it.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">2</div>
+        <div>
+          <h3>Copy bin32 into Quartus</h3>
+          <p>Extract the zip, then copy the <code class="inline">bin32</code> folder into your Quartus folder, next to the <code class="inline">bin64</code> folder already there:</p>
+          <div class="path"><code data-path="{Q}\quartus\bin32"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p class="why">The Control Panel is a 32-bit program, but Quartus ships only 64-bit tools. <code class="inline">bin32</code> supplies the pieces it needs to reach the board.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">3</div>
+        <div>
+          <h3>Copy the DE10-Lite tools</h3>
+          <p>Copy the <code class="inline">Tools</code> folder from the zip so you end up with:</p>
+          <div class="path"><code>C:\DE10_Lite\Tools</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p class="why">Neither tool has an installer &mdash; they run straight from this folder.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">4</div>
+        <div>
+          <h3>Connect the board</h3>
+          <p>Plug the supplied USB cable into the board's <strong>USB-Blaster</strong> port &mdash; connector <code class="inline">J3</code>, the square type-B socket on the left edge. The board is powered over USB and needs no separate supply.</p>
+          <p class="why">LED <strong>D4</strong> (<code class="inline">Power Good</code>) lights up. If it stays dark, try another cable &mdash; charge-only USB cables carry no data.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">5</div>
+        <div>
+          <h3>Check it works</h3>
+          <p>Run the Control Panel:</p>
+          <div class="path"><code>C:\DE10_Lite\Tools\DE10_Lite_ControlPanel\DE10_Lite_ControlPanel.exe</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <figure class="shot">
+            <a href="img/control-panel.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/control-panel.png" width="620" height="600" loading="lazy" decoding="async"
+                   alt="The DE10-Lite Control Panel window: a photo of the board across the top, a column of buttons down the left for LED, Memory, 7-SEG, Accelerometer, Switches and VGA, and a large display area on the right.">
+            </a>
+            <figcaption>What you should see. Pick <span class="ui">LED</span> or <span class="ui">7-SEG</span> on the left to drive the board.</figcaption>
+          </figure>
+          <p>If it connects, your setup is correct. Flip a few switches and watch the LEDs respond. If it cannot find the board, see <a href="#help">Help</a>.</p>
+          <p class="why">The Control Panel loads its own design onto the FPGA and replaces whatever was there. That is expected &mdash; you will program your own design over it next.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ PHASE 2 ============ -->
+  <section id="lab" aria-labelledby="lab-h">
+    <div class="phase-head">
+      <h2 id="lab-h">Lab workflow</h2>
+      <span class="badge">Once per project</span>
+    </div>
+    <p class="sub">From an empty folder to a running design on the board. Repeat these four steps for every lab.</p>
+    <div class="phase-meta">
+      <span class="count" data-count="lab"></span>
+      <button class="btn-quiet" type="button" data-reset="lab">Start a new project</button>
+    </div>
+
+    <ol class="steps" data-phase="lab">
+      <li class="step">
+        <div class="led" aria-hidden="true">1</div>
+        <div>
+          <h3>Create the project in System Builder</h3>
+          <p>Run System Builder &mdash; it generates a Quartus project with every DE10-Lite pin already assigned, so you never assign pins by hand:</p>
+          <div class="path"><code>C:\DE10_Lite\Tools\DE10_Lite_SystemBuilder\DE10_Lite_SystemBuilder.exe</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>Set <span class="ui">Project Name</span> to <code class="inline" data-path="{N}"></code>, then fix the peripherals. It does <em>not</em> open in the state you want &mdash; <strong>CLOCK is ticked by default</strong> and has to come off:</p>
+          <figure class="shot wide">
+            <a href="img/system-builder.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/system-builder.png" width="992" height="655" loading="lazy" decoding="async"
+                   alt="The DE10-Lite System Builder window. On the right, System Configuration shows the project name field outlined in blue, CLOCK ticked and outlined in red with an untick label beside it, and 7-Segment x 6, LED x 10 and Switch x 10 ticked and outlined in green. Button, Accelerometer, VGA, SDRAM and Arduino Header are all unticked. The GPIO header is set to None and Prefix Name is empty.">
+            </a>
+            <figcaption>System Builder as it opens. <strong>Red</strong>: untick CLOCK. <strong>Green</strong>: leave these three ticked. <strong>Blue</strong>: your project name.</figcaption>
+          </figure>
+
+          <p>Click <span class="ui">Generate</span> and save into a folder with <strong>no spaces in its path</strong>:</p>
+          <div class="path"><code data-path="{P}"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p class="why">You now have <code class="inline" data-path="{N}.qpf"></code> (the project), <code class="inline" data-path="{N}.qsf"></code> (pin assignments), <code class="inline" data-path="{N}.sdc"></code>, <code class="inline" data-path="{N}.htm"></code> (a readable pin table) and <code class="inline" data-path="{N}.v"></code> &mdash; an empty wrapper with the ports already declared.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="led" aria-hidden="true">2</div>
+        <div>
+          <h3>Add the design</h3>
+          <p>Open the wrapper System Builder just generated:</p>
+          <div class="path"><code data-path="{P}\{N}.v"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>Delete everything in it, paste in the full contents of the <code class="inline" data-path="{N}.v"></code> your instructor supplied &mdash; all four modules &mdash; and save.</p>
+          <p class="why">Keep the file name and the module name identical to the project name (<code class="inline" data-path="{N}"></code>). A mismatch here is the most common cause of a failed compile.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="led" aria-hidden="true">3</div>
+        <div>
+          <h3>Compile</h3>
+          <p>Open the project in Quartus:</p>
+          <div class="path"><code data-path="{P}\{N}.qpf"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>Choose <span class="ui">Processing &#9656; Start Compilation</span> and wait for <em>Full Compilation was successful</em>.</p>
+          <p>Then open the <span class="ui">Compilation Report &#9656; Flow Summary</span> and sanity-check it:</p>
+          <ul>
+            <li>A few dozen logic elements.</li>
+            <li><strong>Total pins = 68</strong> &mdash; that is 10 switches + 10 LEDs + 6 &times; 8 seven-segment lines. A different number means something was ticked wrong in step 1.</li>
+          </ul>
+          <p class="why">Warnings about undefined clocks or timing are <strong>normal here</strong> &mdash; this design has no clock. The output you need is:</p>
+          <div class="path"><code data-path="{P}\output_files\{N}.sof"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="led" aria-hidden="true">4</div>
+        <div>
+          <h3>Program the board</h3>
+          <p>With the board plugged in, open <span class="ui">Tools &#9656; Programmer</span>.</p>
+          <ol class="walk">
+            <li>
+              <p>The Programmer window opens. Check <span class="ui">Mode</span> reads <code class="inline">JTAG</code>, then click <span class="ui">Hardware Setup&hellip;</span>.</p>
+              <figure class="shot">
+                <a href="img/prog-1-window.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-1-window.png" width="812" height="478" loading="lazy" decoding="async"
+                       alt="The Quartus Programmer window. The Hardware Setup button at the top left is highlighted, and Mode is set to JTAG.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>Set <span class="ui">Currently selected hardware</span> to <code class="inline">USB-Blaster [USB-0]</code> and click <span class="ui">Close</span>. An empty dropdown means the driver is missing &mdash; see <a href="#help">Help</a>.</p>
+              <figure class="shot">
+                <a href="img/prog-2-hardware-setup.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-2-hardware-setup.png" width="550" height="368" loading="lazy" decoding="async"
+                       alt="The Hardware Setup dialog. The Currently selected hardware dropdown is highlighted and set to USB-Blaster USB-0, which is also listed in the available hardware table.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>Click <span class="ui">Auto Detect</span> to scan the JTAG chain.</p>
+              <figure class="shot">
+                <a href="img/prog-3-auto-detect.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-3-auto-detect.png" width="812" height="478" loading="lazy" decoding="async"
+                       alt="The Programmer window with the Auto Detect button on the left toolbar highlighted.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>Several devices share the same JTAG ID. Choose <code class="inline">10M50DA</code>.</p>
+              <figure class="shot">
+                <a href="img/prog-4-select-device.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-4-select-device.png" width="406" height="368" loading="lazy" decoding="async"
+                       alt="The Select Device dialog listing 10M50DA, 10M50DAES and 10M50DC, with 10M50DA selected.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>The device now shows in the chain as <code class="inline">10M50DA</code>.</p>
+              <figure class="shot">
+                <a href="img/prog-5-detected.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-5-detected.png" width="812" height="478" loading="lazy" decoding="async"
+                       alt="The Programmer window showing a detected device 10M50DA in the JTAG chain, with the file column reading none.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>Right-click the device and choose <span class="ui">Change File</span>.</p>
+              <figure class="shot">
+                <a href="img/prog-6-change-file.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-6-change-file.png" width="839" height="499" loading="lazy" decoding="async"
+                       alt="The Programmer window with a right-click context menu open on the device row and the Change File entry highlighted.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>Pick your own <code class="inline" data-path="{N}.sof"></code>, which is in:</p>
+              <div class="path"><code data-path="{P}\output_files"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+              <figure class="shot">
+                <a href="img/prog-7-select-sof.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-7-select-sof.png" width="680" height="289" loading="lazy" decoding="async"
+                       alt="The Select New Programming File dialog browsing a folder, with a .sof file selected and the file type filter set to programming files.">
+                </a>
+                <figcaption>The manual shows Terasic&rsquo;s own demo file here &mdash; pick yours instead.</figcaption>
+              </figure>
+            </li>
+            <li>
+              <p>Tick <span class="ui">Program/Configure</span> on the device row, then click <span class="ui">Start</span>.</p>
+              <figure class="shot">
+                <a href="img/prog-8-start.png" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-8-start.png" width="812" height="478" loading="lazy" decoding="async"
+                       alt="The Programmer window with a .sof file loaded against device 10M50DAF484, the Program slash Configure checkbox ticked, and the Start button highlighted.">
+                </a>
+              </figure>
+            </li>
+          </ol>
+          <p class="credit-line">Screenshots from the <em>DE10-Lite User Manual</em>, section 3.1. Click any of them to open full size.</p>
+          <p>Progress reaches 100% and LED <strong>D2</strong> (<code class="inline">CONF_DONE</code>) turns on. Your design is now running &mdash; flip the switches and watch.</p>
+          <p class="why">A <code class="inline">.sof</code> is <strong>volatile</strong>: it lives in the FPGA's RAM and disappears when the board loses power. That is exactly what you want while testing &mdash; just re-program after each power cycle.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ SIGNALS ============ -->
+  <section id="signals" aria-labelledby="sig-h">
+    <h2 id="sig-h">Signals</h2>
+    <p class="sub">What the pins are called and which way round they work. Everything here is from the Terasic user manual.</p>
+
+    <div class="callout">
+      <h3>Get the polarity wrong and nothing looks right</h3>
+      <dl>
+        <dt>The seven-segment displays are active LOW</dt>
+        <dd>They are common anode, so <code class="inline">0</code> lights a segment and <code class="inline">1</code> turns it off. This catches almost everyone: back-to-front and every digit shows its own negative.</dd>
+        <dt>The LEDs are active HIGH</dt>
+        <dd><code class="inline">1</code> on <code class="inline">LEDR</code> lights the LED &mdash; the opposite convention to the displays, on the same board.</dd>
+        <dt>Switches read UP as 1</dt>
+        <dd>Up is logic 1. Down, towards the edge of the board, is logic 0.</dd>
+        <dt>The push-buttons are active LOW</dt>
+        <dd><code class="inline">KEY0</code> and <code class="inline">KEY1</code> sit pulled high and drop to <code class="inline">0</code> while held down. They are debounced in hardware by a Schmitt trigger, so you do not need to debounce them yourself.</dd>
+      </dl>
+    </div>
+
+    <h3 class="sig">Which bit drives which segment</h3>
+    <div class="segmap">
+      <svg viewBox="-26 -18 104 108" role="img" aria-label="A seven-segment digit. Bit 0 is the top bar, 1 the upper right, 2 the lower right, 3 the bottom bar, 4 the lower left, 5 the upper left, 6 the middle bar, and 7 the decimal point.">
+        <polygon class="segfill" points="5.5,4 9.5,0 30.5,0 34.5,4 30.5,8 9.5,8"/>
+        <polygon class="segfill" points="36,5.5 40,9.5 40,30.5 36,34.5 32,30.5 32,9.5"/>
+        <polygon class="segfill" points="36,37.5 40,41.5 40,62.5 36,66.5 32,62.5 32,41.5"/>
+        <polygon class="segfill" points="5.5,68 9.5,64 30.5,64 34.5,68 30.5,72 9.5,72"/>
+        <polygon class="segfill" points="4,37.5 8,41.5 8,62.5 4,66.5 0,62.5 0,41.5"/>
+        <polygon class="segfill" points="4,5.5 8,9.5 8,30.5 4,34.5 0,30.5 0,9.5"/>
+        <polygon class="segfill" points="5.5,36 9.5,32 30.5,32 34.5,36 30.5,40 9.5,40"/>
+        <circle class="segfill" cx="46" cy="68" r="4"/>
+        <text class="seglabel" x="20" y="-5" text-anchor="middle">0</text>
+        <text class="seglabel" x="-5" y="24" text-anchor="end">5</text>
+        <text class="seglabel" x="46" y="24" text-anchor="start">1</text>
+        <text class="seglabel" x="20" y="26" text-anchor="middle">6</text>
+        <text class="seglabel" x="-5" y="58" text-anchor="end">4</text>
+        <text class="seglabel" x="46" y="58" text-anchor="start">2</text>
+        <text class="seglabel" x="20" y="84" text-anchor="middle">3</text>
+        <text class="seglabel" x="54" y="72" text-anchor="start">DP</text>
+      </svg>
+      <div>
+        <table class="bits">
+          <thead><tr><th scope="col">Bit</th><th scope="col">Segment</th></tr></thead>
+          <tbody>
+            <tr><td><code>HEX0[0]</code></td><td>top</td></tr>
+            <tr><td><code>HEX0[1]</code></td><td>upper right</td></tr>
+            <tr><td><code>HEX0[2]</code></td><td>lower right</td></tr>
+            <tr><td><code>HEX0[3]</code></td><td>bottom</td></tr>
+            <tr><td><code>HEX0[4]</code></td><td>lower left</td></tr>
+            <tr><td><code>HEX0[5]</code></td><td>upper left</td></tr>
+            <tr><td><code>HEX0[6]</code></td><td>middle</td></tr>
+            <tr><td><code>HEX0[7]</code></td><td>decimal point</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="why">So to show a <strong>0</strong> you light every segment except the middle bar and the point, and because the displays are active low that is <code class="inline">8'hC0</code> &mdash; bits 6 and 7 high, the rest low. <code class="inline">HEX0</code> is the rightmost display and <code class="inline">HEX5</code> the leftmost.</p>
+
+    <h3 class="sig">Port names</h3>
+    <p>System Builder declares these for you in the wrapper and assigns every pin behind them. The generated <code class="inline" data-path="{N}.htm"></code> is the full pin table if you ever need it.</p>
+    <pre class="code">module <span data-path="{N}"></span> (
+    input  [9:0] SW,     // slide switches
+    output [9:0] LEDR,   // red LEDs
+    output [7:0] HEX0,   // rightmost display
+    output [7:0] HEX1,
+    output [7:0] HEX2,
+    output [7:0] HEX3,
+    output [7:0] HEX4,
+    output [7:0] HEX5    // leftmost display
+);</pre>
+
+    <h3 class="sig">Clocks</h3>
+    <table class="bits">
+      <thead><tr><th scope="col">Signal</th><th scope="col">Pin</th><th scope="col">Frequency</th></tr></thead>
+      <tbody>
+        <tr><td><code>MAX10_CLK1_50</code></td><td><code>PIN_P11</code></td><td>50 MHz</td></tr>
+        <tr><td><code>MAX10_CLK2_50</code></td><td><code>PIN_N14</code></td><td>50 MHz</td></tr>
+        <tr><td><code>ADC_CLK_10</code></td><td><code>PIN_N5</code></td><td>10 MHz, feeds the ADC PLLs</td></tr>
+      </tbody>
+    </table>
+    <p class="why">The adder is pure combinational logic, which is why you leave CLOCK unticked in System Builder and why Quartus warns about undefined clocks. Anything with a register, a counter or a state machine needs one of the 50&nbsp;MHz inputs &mdash; tick <strong>CLOCK</strong> in step 1 and the port appears in the wrapper.</p>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section id="help" aria-labelledby="help-h">
+    <h2 id="help-h">Help</h2>
+    <p class="sub">The four things that actually go wrong.</p>
+
+    <details>
+      <summary>Windows does not recognise the board</summary>
+      <p>Open Device Manager. If <code class="inline">USB-Blaster</code> shows a yellow warning icon or sits under <em>Other devices</em>, the driver is missing. Right-click it, choose <span class="ui">Update driver</span>, then <span class="ui">Browse my computer for drivers</span>, and point it here with <span class="ui">Include subfolders</span> ticked:</p>
+      <div class="path"><code data-path="{Q}\quartus\drivers\usb-blaster"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+      <p>Windows never finds this driver on its own &mdash; it ships with Quartus, so you must browse to it manually.</p>
+    </details>
+
+    <details>
+      <summary>The Programmer or Control Panel cannot see the board</summary>
+      <ol>
+        <li>Only one program can hold the USB-Blaster at a time. Close the Quartus Programmer before opening the Control Panel, and vice versa.</li>
+        <li>Check that <code class="inline">bin32</code> sits in the same folder as <code class="inline">bin64</code> (setup step 1).</li>
+        <li>In the Programmer, click <span class="ui">Hardware Setup&hellip;</span> &mdash; if the dropdown is empty, the driver is not installed. See the previous item.</li>
+        <li>Try a different USB port and a different cable. Charge-only cables have no data wires.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Compilation fails, or Total pins is not 68</summary>
+      <ol>
+        <li>If Quartus does not offer the MAX 10 family or the <code class="inline">10M50DAF484C7G</code> device at all, MAX 10 support was never installed. Add it with <span class="ui">Tools &#9656; Install Devices</span> &mdash; setup step 1.</li>
+        <li>The module name inside your <code class="inline">.v</code> file must match the project name (<code class="inline" data-path="{N}"></code>) exactly, including case.</li>
+        <li>A wrong pin count means the System Builder ticks were off. Re-run step 1 with only Switch, LED and 7-Segment ticked, and paste your design in again.</li>
+        <li>Check the path has no spaces in it.</li>
+        <li>Clock and timing warnings are expected and are not errors &mdash; look for the red <em>Error</em> lines specifically.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>My design disappears when I unplug the board</summary>
+      <p>That is normal. Programming over JTAG sends a <code class="inline">.sof</code> into the FPGA's configuration RAM, which empties the moment the board loses power. For lab work you just program it again &mdash; it takes seconds.</p>
+      <p>To make a design survive a power cycle it has to go into the board's configuration flash (CFM) as a <code class="inline">.pof</code>, which the FPGA loads by itself at power-up. That needs a Dual Configuration IP in the project and the Convert Programming Files step; Chapter 6 of the Terasic user manual walks through it.</p>
+    </details>
+    <details>
+      <summary>I do not know where Quartus is installed</summary>
+      <p>In the Start menu, right-click <span class="ui">Quartus Prime</span>, choose <span class="ui">More &#9656; Open file location</span>. Right-click the shortcut that appears and choose <span class="ui">Open file location</span> again. You will land in a folder ending in <code class="inline">\quartus\bin64</code>. Paste that whole path into the Quartus box at the top of this page &mdash; it trims the ending for you.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p class="foot-by">Written and maintained by <strong>Elias Antoun</strong> &middot; Notre Dame University &ndash; Louaize</p>
+  <!-- EDIT: add your email or office hours to the line below -->
+  <p>Questions or problems? Get in touch.</p>
+  <p>The pin assignments, signal polarity, board photos and dialog screenshots on this page are taken from Terasic&rsquo;s <em>DE25-Nano User Manual</em> (3 November 2025) and <em>DE25-Nano Getting Started Guide</em> (11 September 2025). The DE25-Nano board and the System Builder are made by Terasic; Quartus Prime and Agilex 5 are Altera products. Redistributed here for coursework only.</p>
+  <p><button class="btn-quiet" type="button" id="resetall">Reset all progress</button></p>
+  <p class="copyright">&copy; 2026 Elias Antoun</p>
+</footer>
+
+<p class="sr-only" id="status" aria-live="polite"></p>
+
+<div class="stepbar" id="stepbar" hidden>
+  <div class="stepbar-inner">
+    <span class="sb-hex" aria-hidden="true"><svg id="sbhex" viewBox="0 0 226 88" focusable="false"></svg></span>
+    <span class="sb-where">
+      <span id="sbtitle"></span>
+      <span class="sb-sub" id="sbsub"></span>
+    </span>
+    <button class="sb-btn" type="button" id="sbbtn"></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEF = { q: 'C:\\altera_pro\\25.1.1', p: 'C:\\fpga\\led_counter', n: 'led_counter' };
+  var PHASES = {
+    setup: ['install Quartus Prime Lite', 'copy bin32 into Quartus', 'copy the DE10-Lite tools',
+            'connect the board', 'check it works'],
+    lab: ['create the project in System Builder', 'add the design', 'compile', 'program the board']
+  };
+  var LABEL = { setup: 'Setup', lab: 'Lab workflow' };
+  var SHORT = { setup: 'Setup', lab: 'Lab' };
+  var CODE = { setup: 'SEt', lab: 'LAb' };
+  var TOTAL = PHASES.setup.length + PHASES.lab.length;
+  var KEY = 'de25nano-guide-v1';
+
+  function blank(ph) { return PHASES[ph].map(function () { return false; }); }
+  var state = {
+    typed: { q: DEF.q, p: DEF.p, n: DEF.n },
+    q: DEF.q, p: DEF.p, n: DEF.n,
+    done: { setup: blank('setup'), lab: blank('lab') }
+  };
+
+  // ---------- cleaners ----------
+  function tidy(v) {
+    return String(v).trim().replace(/^"+|"+$/g, '').replace(/\//g, '\\').replace(/\\+$/, '');
+  }
+  function cleanQ(v) { return tidy(v).replace(/\\quartus(\\bin(32|64))?$/i, '') || DEF.q; }
+  function cleanP(v) { return tidy(v) || DEF.p; }
+  function cleanN(v) { return String(v).trim().replace(/^"+|"+$/g, '').replace(/\.(v|sv|qpf|qsf)$/i, '') || DEF.n; }
+
+  // ---------- storage ----------
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!raw) return;
+    if (raw.typed) {
+      if (typeof raw.typed.q === 'string' && raw.typed.q.trim()) { state.typed.q = raw.typed.q; state.q = cleanQ(raw.typed.q); }
+      if (typeof raw.typed.p === 'string' && raw.typed.p.trim()) { state.typed.p = raw.typed.p; state.p = cleanP(raw.typed.p); }
+      if (typeof raw.typed.n === 'string' && raw.typed.n.trim()) { state.typed.n = raw.typed.n; state.n = cleanN(raw.typed.n); }
+    }
+    if (raw.done) {
+      ['setup', 'lab'].forEach(function (ph) {
+        if (Array.isArray(raw.done[ph])) state.done[ph] = blank(ph).map(function (_, i) { return !!raw.done[ph][i]; });
+      });
+    }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ typed: state.typed, done: state.done })); } catch (e) {}
+  }
+  load();
+
+  // ---------- path templating ----------
+  function fill(tpl) {
+    return tpl.replace(/\{([QPN])\}/g, function (m, k) {
+      return k === 'Q' ? state.q : k === 'P' ? state.p : state.n;
+    });
+  }
+  var pathEls = document.querySelectorAll('[data-path]');
+  function renderPaths() {
+    for (var i = 0; i < pathEls.length; i++) {
+      pathEls[i].textContent = fill(pathEls[i].getAttribute('data-path'));
+    }
+  }
+
+  // ---------- seven-segment ----------
+  var NS = 'http://www.w3.org/2000/svg';
+  function H(y) { return '5.5,' + y + ' 9.5,' + (y - 4) + ' 30.5,' + (y - 4) + ' 34.5,' + y + ' 30.5,' + (y + 4) + ' 9.5,' + (y + 4); }
+  function V(x, y1, y2) {
+    return x + ',' + (y1 + 1.5) + ' ' + (x + 4) + ',' + (y1 + 5.5) + ' ' + (x + 4) + ',' + (y2 - 5.5) + ' ' +
+           x + ',' + (y2 - 1.5) + ' ' + (x - 4) + ',' + (y2 - 5.5) + ' ' + (x - 4) + ',' + (y1 + 5.5);
+  }
+  var SEGS = { a: H(4), b: V(36, 4, 36), c: V(36, 36, 68), d: H(68), e: V(4, 36, 68), f: V(4, 4, 36), g: H(36) };
+  var GLYPH = {
+    '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg',
+    '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg',
+    'A': 'abcefg', 'b': 'cdefg', 'C': 'adef', 'd': 'bcdeg', 'E': 'adefg',
+    'F': 'aefg', 'L': 'def', 'n': 'ceg', 'o': 'cdeg', 'P': 'abefg',
+    'r': 'eg', 'S': 'acdfg', 't': 'defg', 'U': 'bcdef', '-': 'g', ' ': ''
+  };
+  var svg = document.getElementById('sbhex');
+  var digits = [];
+  if (svg) {
+    for (var i = 0; i < 4; i++) {
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', 'translate(' + (10 + i * 54) + ' 8) skewX(-7)');
+      var segs = {};
+      for (var k in SEGS) {
+        var poly = document.createElementNS(NS, 'polygon');
+        poly.setAttribute('points', SEGS[k]);
+        poly.setAttribute('class', 'seg');
+        g.appendChild(poly);
+        segs[k] = poly;
+      }
+      svg.appendChild(g);
+      digits.push(segs);
+    }
+  }
+  function showText(str) {
+    if (!digits.length) return;
+    str = (str + '    ').slice(0, 4);
+    for (var i = 0; i < 4; i++) {
+      var on = GLYPH[str.charAt(i)];
+      if (on === undefined) on = '';
+      for (var k in digits[i]) {
+        digits[i][k].setAttribute('class', on.indexOf(k) >= 0 ? 'seg on' : 'seg');
+      }
+    }
+  }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  // ---------- progress ----------
+  var groups = {};
+  ['setup', 'lab'].forEach(function (ph) {
+    groups[ph] = document.querySelectorAll('.steps[data-phase="' + ph + '"] .step');
+  });
+  var statusEl = document.getElementById('status');
+  var tallyEl = document.getElementById('tally');
+
+  function renderProgress() {
+    var totalDone = 0;
+    ['setup', 'lab'].forEach(function (ph) {
+      var n = 0;
+      for (var i = 0; i < groups[ph].length; i++) {
+        var on = state.done[ph][i];
+        if (on) n++;
+        groups[ph][i].classList.toggle('done', on);
+        groups[ph][i].querySelector('input').checked = on;
+      }
+      totalDone += n;
+      var c = document.querySelector('.count[data-count="' + ph + '"]');
+      if (c) c.textContent = n + ' / ' + PHASES[ph].length + ' done';
+    });
+
+    tallyEl.textContent = totalDone + ' / ' + TOTAL;
+
+    var phase = state.done.setup.indexOf(false) !== -1 ? 'setup'
+              : state.done.lab.indexOf(false) !== -1 ? 'lab' : null;
+    if (!phase) {
+      statusEl.textContent = 'All ' + TOTAL + ' steps done. Your design is running on the board.';
+    } else {
+      var idx = state.done[phase].indexOf(false);
+      statusEl.textContent = LABEL[phase] + ', step ' + (idx + 1) + ' of ' + PHASES[phase].length + ': ' + PHASES[phase][idx] + '.';
+    }
+
+    renderBar();
+  }
+
+  ['setup', 'lab'].forEach(function (ph) {
+    Array.prototype.forEach.call(groups[ph], function (el, i) {
+      el.querySelector('input').addEventListener('change', function (e) {
+        state.done[ph][i] = e.target.checked;
+        renderProgress();
+        save();
+      });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reset]'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.done[btn.getAttribute('data-reset')] = blank(btn.getAttribute('data-reset'));
+      renderProgress();
+      save();
+    });
+  });
+  document.getElementById('resetall').addEventListener('click', function () {
+    state.done.setup = blank('setup');
+    state.done.lab = blank('lab');
+    renderProgress();
+    save();
+  });
+
+  // ---------- config fields ----------
+  var qIn = document.getElementById('qdir');
+  var pIn = document.getElementById('pdir');
+  var nIn = document.getElementById('pname');
+  var pFlag = document.getElementById('pflag');
+  var nFlag = document.getElementById('nflag');
+  var NAME_OK = /^[A-Za-z][A-Za-z0-9_]*$/;
+
+  function validate() {
+    var spaced = /\s/.test(state.p);
+    pFlag.classList.toggle('show', spaced);
+    pIn.setAttribute('aria-invalid', spaced ? 'true' : 'false');
+
+    var badName = !NAME_OK.test(state.n);
+    nFlag.classList.toggle('show', badName);
+    nIn.setAttribute('aria-invalid', badName ? 'true' : 'false');
+  }
+
+  function syncFields() {
+    qIn.value = state.typed.q;
+    pIn.value = state.typed.p;
+    nIn.value = state.typed.n;
+  }
+  syncFields();
+
+  qIn.addEventListener('input', function () { state.typed.q = qIn.value; state.q = cleanQ(qIn.value); renderPaths(); validate(); save(); });
+  pIn.addEventListener('input', function () { state.typed.p = pIn.value; state.p = cleanP(pIn.value); renderPaths(); validate(); save(); });
+  nIn.addEventListener('input', function () { state.typed.n = nIn.value; state.n = cleanN(nIn.value); renderPaths(); validate(); save(); });
+
+  document.getElementById('cfgreset').addEventListener('click', function () {
+    state.typed = { q: DEF.q, p: DEF.p, n: DEF.n };
+    state.q = DEF.q; state.p = DEF.p; state.n = DEF.n;
+    syncFields(); renderPaths(); validate(); save();
+  });
+
+  // ---------- copy ----------
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.copy') : null;
+    if (!btn) return;
+    var code = btn.parentElement.querySelector('code');
+    var text = code.textContent;
+    function ok() {
+      var was = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = was; }, 1500);
+    }
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try { document.execCommand('copy'); ok(); } catch (err) {}
+      sel.removeAllRanges();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  // ---------- sticky step bar ----------
+  var bar = document.getElementById('stepbar');
+  var sbTitle = document.getElementById('sbtitle');
+  var sbSub = document.getElementById('sbsub');
+  var sbBtn = document.getElementById('sbbtn');
+
+  var flat = [];
+  ['setup', 'lab'].forEach(function (ph) {
+    Array.prototype.forEach.call(groups[ph], function (el, i) { flat.push({ ph: ph, i: i, el: el }); });
+  });
+  var current = 0;
+
+  function isDone(s) { return state.done[s.ph][s.i]; }
+
+  function nextOpen(from) {
+    var k;
+    for (k = from + 1; k < flat.length; k++) if (!isDone(flat[k])) return k;
+    for (k = 0; k < flat.length; k++) if (k !== from && !isDone(flat[k])) return k;
+    return -1;
+  }
+
+  // Which step owns the reading line -- and whether any step is on screen at all.
+  function locate() {
+    if (!flat.length) return -1;
+    var vh = window.innerHeight;
+    var first = flat[0].el.getBoundingClientRect();
+    var last = flat[flat.length - 1].el.getBoundingClientRect();
+    if (last.bottom < 70 || first.top > vh - 70) return -1;
+    var line = vh * 0.45;
+    var best = 0, bestD = Infinity;
+    for (var k = 0; k < flat.length; k++) {
+      var r = flat[k].el.getBoundingClientRect();
+      if (r.top <= line && r.bottom >= line) return k;
+      var d = r.top > line ? r.top - line : line - r.bottom;
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    return best;
+  }
+
+  function renderBar() {
+    if (!bar) return;
+    var k = locate();
+    if (k < 0) { bar.hidden = true; return; }
+    bar.hidden = false;
+    current = k;
+
+    var s = flat[k];
+    var done = isDone(s);
+    var finished = state.done.setup.indexOf(false) === -1 && state.done.lab.indexOf(false) === -1;
+    showText(finished ? 'donE' : CODE[s.ph] + (s.i + 1));
+    sbTitle.textContent = cap(PHASES[s.ph][s.i]);
+    // the readout already carries the phase, so drop to the short label when space is tight
+    sbSub.textContent = (window.innerWidth < 460 ? SHORT : LABEL)[s.ph] +
+      ' \u00b7 step ' + (s.i + 1) + ' of ' + PHASES[s.ph].length;
+
+    if (!done) {
+      sbBtn.textContent = 'Mark done';
+      sbBtn.className = 'sb-btn';
+      sbBtn.disabled = false;
+      sbBtn.setAttribute('aria-label',
+        'Mark ' + LABEL[s.ph] + ' step ' + (s.i + 1) + ', ' + PHASES[s.ph][s.i] + ', as done');
+      return;
+    }
+
+    var nx = nextOpen(k);
+    sbBtn.className = 'sb-btn ghost';
+    if (nx < 0) {
+      sbBtn.textContent = 'All ' + TOTAL + ' done';
+      sbBtn.disabled = true;
+      sbBtn.removeAttribute('aria-label');
+    } else {
+      sbBtn.disabled = false;
+      sbBtn.textContent = nx > k ? 'Next step \u2193' : 'Unfinished \u2191';
+      sbBtn.setAttribute('aria-label',
+        'Go to ' + LABEL[flat[nx].ph] + ' step ' + (flat[nx].i + 1) + ', ' + PHASES[flat[nx].ph][flat[nx].i]);
+    }
+  }
+
+  if (bar) {
+    sbBtn.addEventListener('click', function () {
+      var s = flat[current];
+      if (!s) return;
+      if (!isDone(s)) {
+        state.done[s.ph][s.i] = true;
+        renderProgress();
+        save();
+      } else {
+        var nx = nextOpen(current);
+        if (nx >= 0) flat[nx].el.scrollIntoView({ block: 'center' });
+      }
+    });
+
+  }
+
+  // ---------- scroll spy ----------
+  var links = Array.prototype.slice.call(document.querySelectorAll('.subnav a'));
+  var watched = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function mark(id) {
+    links.forEach(function (a) {
+      a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'true' : 'false');
+    });
+  }
+  function spy() {
+    if (!watched.length) return;
+    // The last section is too short to ever reach the top of the viewport, so once the
+    // document is scrolled to its end that section is the one being read.
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) {
+      mark(watched[watched.length - 1].id);
+      return;
+    }
+    var line = 72, best = watched[0], bestTop = -Infinity;
+    for (var i = 0; i < watched.length; i++) {
+      var top = watched[i].getBoundingClientRect().top;
+      if (top <= line && top > bestTop) { bestTop = top; best = watched[i]; }
+    }
+    mark(best.id);
+  }
+
+  var pending = false;
+  function onScroll() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; renderBar(); spy(); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  renderPaths();
+  validate();
+  renderProgress();
+  spy();
+})();
+</script>
+</body>
+</html>
