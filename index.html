@@ -574,7 +574,7 @@
       <h2 id="setup-h">Setup</h2>
       <span class="badge">Once per PC</span>
     </div>
-    <p class="sub">Installs the tools that let Quartus talk to the DE10-Lite. You only do this the first time.</p>
+    <p class="sub">Installs the tools that let Quartus talk to the DE25-Nano. You only do this the first time.</p>
     <div class="phase-meta">
       <span class="count" data-count="setup"></span>
       <button class="btn-quiet" type="button" data-reset="setup">Clear these steps</button>
@@ -584,30 +584,47 @@
       <li class="step">
         <div class="led" aria-hidden="true">1</div>
         <div>
-          <h3>Install Quartus Prime Lite</h3>
-          <p>Download and install <a href="https://www.altera.com/downloads/fpga-development-tools/quartus-prime-lite-edition-design-software-version-25-1-windows">Quartus Prime Lite 25.1std for Windows</a>. The Lite edition is free and needs no licence.</p>
-          <p><strong>Tick MAX 10 FPGA in the device family list while installing.</strong> This is the one that catches people: Quartus installs quite happily without it and then cannot compile for the board at all. The DE10-Lite's chip is a MAX 10, <code class="inline">10M50DAF484C7G</code>.</p>
-          <p class="why">Already installed Quartus without it? You do not need to start over &mdash; <span class="ui">Tools &#9656; Install Devices</span> adds a device family to an existing installation. A different Quartus version is fine too; set <a href="#cfg-h">your Quartus folder</a> above and every path on this page follows it.</p>
+          <h3>Install Quartus Prime Pro</h3>
+          <p>Download the <a href="https://www.altera.com/downloads/fpga-development-tools/quartus-prime-pro-edition-design-software-version-25-1-1-windows">Quartus Prime Pro 25.1.1 installer for Windows</a> and run it. It has to be the <strong>Pro</strong> edition: the DE25-Nano&rsquo;s Agilex 5 chip is not supported by the Lite edition you may know from the DE10-Lite.</p>
+          <p>In the installer, tick:</p>
+          <ul>
+            <li><span class="ui">Quartus Prime Pro Edition Software</span></li>
+            <li><span class="ui">Agilex 5 device support</span> &mdash; it brings <span class="ui">Agilex common files</span> with it</li>
+            <li>under <span class="ui">After-install actions</span>, <span class="ui">Install UART FTDI driver</span> and <span class="ui">Install USB Blaster III driver</span></li>
+          </ul>
+          <figure class="shot wide">
+            <a href="img/installer.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/installer.png" width="1492" height="1013" loading="lazy" decoding="async"
+                   alt="The Quartus Prime Installer for Pro Edition 25.1.1. Outlined in red: Quartus Prime Pro Edition Software, parts 1 and 2, ticked; Agilex common files and Agilex 5 device support ticked; Install to set to C:\altera_pro\25.1.1; and the after-install actions Install UART FTDI driver and Install USB Blaster III driver ticked.">
+            </a>
+            <figcaption>The installer, from the Terasic Getting Started Guide. Everything outlined in red has to be ticked.</figcaption>
+          </figure>
+          <p><span class="ui">Install to</span> should match <a href="#cfg-h">your Quartus folder</a> above:</p>
+          <div class="path"><code data-path="{Q}"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p class="why"><strong>Agilex 5 device support is the one that catches people</strong>: without it Quartus installs quite happily and then cannot compile for the board at all. Expect about 16&nbsp;GB to download and over 30&nbsp;GB on disk. Ashling RiscFree, which the Terasic guide also lists, is only for the Nios&nbsp;V processor demos &mdash; you do not need it here.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
       <li class="step">
         <div class="led" aria-hidden="true">2</div>
         <div>
-          <h3>Copy bin32 into Quartus</h3>
-          <p>Extract the zip, then copy the <code class="inline">bin32</code> folder into your Quartus folder, next to the <code class="inline">bin64</code> folder already there:</p>
-          <div class="path"><code data-path="{Q}\quartus\bin32"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p class="why">The Control Panel is a 32-bit program, but Quartus ships only 64-bit tools. <code class="inline">bin32</code> supplies the pieces it needs to reach the board.</p>
+          <h3>Get the free Agilex 5 licence</h3>
+          <p>Quartus Prime Pro needs a licence, but the one for Agilex 5 E-Series chips &mdash; the DE25-Nano&rsquo;s &mdash; is free and takes a minute. Start Quartus Prime Pro with the PC online. The first time, the <span class="ui">License Setup Required</span> dialog opens:</p>
+          <ol>
+            <li>Pick <span class="ui">Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E</span> from the options at the bottom.</li>
+            <li>Click <span class="ui">Acquire</span>, then <span class="ui">OK</span>.</li>
+          </ol>
+          <p class="why">Do <strong>not</strong> choose <span class="ui">Evaluation (Start 30-day period)</span> &mdash; it stops working after a month. Missed the dialog? <span class="ui">Tools &#9656; License Setup</span>, then <span class="ui">Get no-cost licenses</span>, gets you to the same place. The licence is tied to this PC&rsquo;s network card, so every PC needs its own.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
       <li class="step">
         <div class="led" aria-hidden="true">3</div>
         <div>
-          <h3>Copy the DE10-Lite tools</h3>
-          <p>Copy the <code class="inline">Tools</code> folder from the zip so you end up with:</p>
-          <div class="path"><code>C:\DE10_Lite\Tools</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p class="why">Neither tool has an installer &mdash; they run straight from this folder.</p>
+          <h3>Copy the System Builder</h3>
+          <p>Extract the setup zip and copy its <code class="inline">Tools</code> folder so you end up with:</p>
+          <div class="path"><code>C:\DE25_Nano\Tools\SystemBuilder</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p class="why">System Builder has no installer &mdash; it runs straight from this folder. Unlike the DE10-Lite there is no <code class="inline">bin32</code> folder and no Control Panel to copy: Quartus Pro already ships the USB-Blaster III driver.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
@@ -615,8 +632,26 @@
         <div class="led" aria-hidden="true">4</div>
         <div>
           <h3>Connect the board</h3>
-          <p>Plug the supplied USB cable into the board's <strong>USB-Blaster</strong> port &mdash; connector <code class="inline">J3</code>, the square type-B socket on the left edge. The board is powered over USB and needs no separate supply.</p>
-          <p class="why">LED <strong>D4</strong> (<code class="inline">Power Good</code>) lights up. If it stays dark, try another cable &mdash; charge-only USB cables carry no data.</p>
+          <ol>
+            <li>Plug the 5&nbsp;V adapter from the box into the DC jack, <code class="inline">J11</code>, on the left edge. The USB cable does not power this board.</li>
+            <li>Plug the Type-C cable into the <strong>lower</strong> of the two Type-C sockets on the right edge &mdash; <strong>USB-Blaster III</strong>, <code class="inline">J2</code> &mdash; and the other end into the PC. The upper socket is the processor&rsquo;s USB port and cannot program the FPGA.</li>
+          </ol>
+          <figure class="shot wide">
+            <a href="img/connect.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/connect.jpg" width="1600" height="582" loading="lazy" decoding="async"
+                   alt="The DE25-Nano with two cables plugged in: the power adapter in the DC jack at the top left, labelled Power DC Jack, and a Type-C cable in the lower Type-C socket on the right, labelled USB-Blaster III.">
+            </a>
+            <figcaption>Power on the left, USB-Blaster III on the right. Figure 3-2 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <p>Leave the small four-way switch <code class="inline">SW5</code> exactly as it came. Its factory setting, <code class="inline">MSEL = 001</code>, loads a demo design from flash at power-up, and the Programmer works fine in this mode.</p>
+          <figure class="shot">
+            <a href="img/msel.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/msel.jpg" width="748" height="831" loading="lazy" decoding="async"
+                   alt="The board with a close-up of the SW5 DIP switch near its bottom left corner. Switch 1, MSEL0, is set towards the 1 side; switches 2 and 3, MSEL1 and MSEL2, are set towards ON, the 0 side; switch 4 is not used.">
+            </a>
+            <figcaption><code class="inline">SW5</code> in its factory position: MSEL0 off (1), MSEL1 and MSEL2 on (0). Figure 3-1 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <p class="why">LED <strong>LED11</strong> (3.3&nbsp;V) lights as soon as the adapter is in. If it stays dark, check the adapter. If the PC does not react to the USB cable, try another one &mdash; charge-only Type-C cables carry no data.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
@@ -624,17 +659,17 @@
         <div class="led" aria-hidden="true">5</div>
         <div>
           <h3>Check it works</h3>
-          <p>Run the Control Panel:</p>
-          <div class="path"><code>C:\DE10_Lite\Tools\DE10_Lite_ControlPanel\DE10_Lite_ControlPanel.exe</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>With power on, the factory demo loads from flash: <strong>LED10</strong> (CONF_DONE) lights and some of the green LEDs start blinking.</p>
+          <p>Then check that Windows sees the programmer. Open Device Manager and look for <span class="ui">JTAG cables &#9656; USB Blaster III</span>:</p>
           <figure class="shot">
-            <a href="img/control-panel.png" target="_blank" rel="noopener" title="Open full size">
-              <img src="img/control-panel.png" width="620" height="600" loading="lazy" decoding="async"
-                   alt="The DE10-Lite Control Panel window: a photo of the board across the top, a column of buttons down the left for LED, Memory, 7-SEG, Accelerometer, Switches and VGA, and a large display area on the right.">
+            <a href="img/device-manager.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/device-manager.jpg" width="966" height="543" loading="lazy" decoding="async"
+                   alt="Windows Device Manager with the JTAG cables category expanded and outlined, showing one entry: USB Blaster III.">
             </a>
-            <figcaption>What you should see. Pick <span class="ui">LED</span> or <span class="ui">7-SEG</span> on the left to drive the board.</figcaption>
+            <figcaption>What you should see. Figure 4-1 from the Terasic Getting Started Guide.</figcaption>
           </figure>
-          <p>If it connects, your setup is correct. Flip a few switches and watch the LEDs respond. If it cannot find the board, see <a href="#help">Help</a>.</p>
-          <p class="why">The Control Panel loads its own design onto the FPGA and replaces whatever was there. That is expected &mdash; you will program your own design over it next.</p>
+          <p>If it is there, your setup is correct. If it is missing or has a yellow warning icon, see <a href="#help">Help</a>.</p>
+          <p class="why">Two <span class="ui">USB Serial Port</span> entries under <span class="ui">Ports (COM &amp; LPT)</span> are normal too &mdash; the same cable carries the board&rsquo;s UART.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
@@ -951,7 +986,7 @@
 
   var DEF = { q: 'C:\\altera_pro\\25.1.1', p: 'C:\\fpga\\led_counter', n: 'led_counter' };
   var PHASES = {
-    setup: ['install Quartus Prime Lite', 'copy bin32 into Quartus', 'copy the DE10-Lite tools',
+    setup: ['install Quartus Prime Pro', 'get the free Agilex 5 licence', 'copy the System Builder',
             'connect the board', 'check it works'],
     lab: ['create the project in System Builder', 'add the design', 'compile', 'program the board']
   };
