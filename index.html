@@ -368,6 +368,15 @@
     overflow-x: auto; margin: 0 0 var(--s4); color: var(--ink);
     font: 400 0.85rem/1.7 var(--mono);
   }
+  .codeblock { position: relative; margin: 0 0 var(--s3); }
+  .codeblock pre.code { margin: 0; padding-right: 96px; }
+  .codeblock .copy {
+    position: absolute; top: var(--s2); right: var(--s2);
+    border: 1px solid var(--line); border-radius: var(--r1); background: var(--surface);
+    color: var(--muted); font: 700 0.82rem/1 var(--sans); padding: 8px var(--s3);
+    min-width: 74px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+  }
+  .codeblock .copy:hover { color: var(--ink); border-color: var(--faint); }
 
   /* ---------- Help ---------- */
   details { border-top: 1px solid var(--hair); }
@@ -682,7 +691,7 @@
       <h2 id="lab-h">Lab workflow</h2>
       <span class="badge">Once per project</span>
     </div>
-    <p class="sub">From an empty folder to a running design on the board. Repeat these four steps for every lab.</p>
+    <p class="sub">From an empty folder to a running design on the board. The example is a counter that runs the eight LEDs in binary; repeat the same four steps for every lab.</p>
     <div class="phase-meta">
       <span class="count" data-count="lab"></span>
       <button class="btn-quiet" type="button" data-reset="lab">Start a new project</button>
@@ -693,20 +702,19 @@
         <div class="led" aria-hidden="true">1</div>
         <div>
           <h3>Create the project in System Builder</h3>
-          <p>Run System Builder &mdash; it generates a Quartus project with every DE10-Lite pin already assigned, so you never assign pins by hand:</p>
-          <div class="path"><code>C:\DE10_Lite\Tools\DE10_Lite_SystemBuilder\DE10_Lite_SystemBuilder.exe</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p>Set <span class="ui">Project Name</span> to <code class="inline" data-path="{N}"></code>, then fix the peripherals. It does <em>not</em> open in the state you want &mdash; <strong>CLOCK is ticked by default</strong> and has to come off:</p>
+          <p>Run System Builder &mdash; it generates a Quartus project with every DE25-Nano pin and I/O voltage already assigned, so you never assign pins by hand:</p>
+          <div class="path"><code>C:\DE25_Nano\Tools\SystemBuilder\DE25_Nano_SystemBuilder.exe</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>Set <span class="ui">Project Name</span> to <code class="inline" data-path="{N}"></code>, then fix the peripherals. It opens with <strong>eight of them ticked</strong>, and the counter needs only three:</p>
           <figure class="shot wide">
             <a href="img/system-builder.png" target="_blank" rel="noopener" title="Open full size">
-              <img src="img/system-builder.png" width="992" height="655" loading="lazy" decoding="async"
-                   alt="The DE10-Lite System Builder window. On the right, System Configuration shows the project name field outlined in blue, CLOCK ticked and outlined in red with an untick label beside it, and 7-Segment x 6, LED x 10 and Switch x 10 ticked and outlined in green. Button, Accelerometer, VGA, SDRAM and Arduino Header are all unticked. The GPIO header is set to None and Prefix Name is empty.">
+              <img src="img/system-builder.png" width="791" height="558" loading="lazy" decoding="async"
+                   alt="The DE25-Nano System Builder window. On the right, under System Configuration, the Project Name field is outlined in blue. CLOCK, Button x 2 and LED x 8 are ticked and outlined in green. SDRAM, ADC 2x5 Header, HDMI TX, UART and Switch x 4 are ticked and outlined in red. HPS, LPDDR4-A, LPDDR4-B, MIPI and FAN are unticked. Both GPIO headers are set to None.">
             </a>
-            <figcaption>System Builder as it opens. <strong>Red</strong>: untick CLOCK. <strong>Green</strong>: leave these three ticked. <strong>Blue</strong>: your project name.</figcaption>
+            <figcaption>System Builder as it opens. <strong>Red</strong>: untick these five. <strong>Green</strong>: leave these three ticked. <strong>Blue</strong>: your project name.</figcaption>
           </figure>
-
-          <p>Click <span class="ui">Generate</span> and save into a folder with <strong>no spaces in its path</strong>:</p>
+          <p>Leave both <span class="ui">GPIO</span> headers on <span class="ui">None</span> and the prefix names blank. Click <span class="ui">Generate</span> and save into a folder with <strong>no spaces in its path</strong>:</p>
           <div class="path"><code data-path="{P}"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p class="why">You now have <code class="inline" data-path="{N}.qpf"></code> (the project), <code class="inline" data-path="{N}.qsf"></code> (pin assignments), <code class="inline" data-path="{N}.sdc"></code>, <code class="inline" data-path="{N}.htm"></code> (a readable pin table) and <code class="inline" data-path="{N}.v"></code> &mdash; an empty wrapper with the ports already declared.</p>
+          <p class="why">You now have <code class="inline" data-path="{N}.qpf"></code> (the project), <code class="inline" data-path="{N}.qsf"></code> (pin assignments and I/O voltages), <code class="inline" data-path="{N}.sdc"></code> (the 50&nbsp;MHz clock constraints), <code class="inline" data-path="{N}.htm"></code> (a readable pin table) and <code class="inline" data-path="{N}.v"></code> &mdash; an empty wrapper with the ports already declared.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
@@ -717,8 +725,20 @@
           <h3>Add the design</h3>
           <p>Open the wrapper System Builder just generated:</p>
           <div class="path"><code data-path="{P}\{N}.v"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p>Delete everything in it, paste in the full contents of the <code class="inline" data-path="{N}.v"></code> your instructor supplied &mdash; all four modules &mdash; and save.</p>
-          <p class="why">Keep the file name and the module name identical to the project name (<code class="inline" data-path="{N}"></code>). A mismatch here is the most common cause of a failed compile.</p>
+          <p>Near the bottom is an empty <code class="inline">Structural coding</code> section. Paste this in just above <code class="inline">endmodule</code> and save:</p>
+          <div class="codeblock">
+            <pre class="code"><code id="counter-code">// 32-bit counter on the 50 MHz clock. Hold KEY1 to clear it.
+reg [31:0] count = 32'd0;
+
+always @(posedge CLOCK0_50)
+    if (!KEY[1]) count &lt;= 32'd0;  // the buttons are active low
+    else         count &lt;= count + 32'd1;
+
+// Hold KEY0 to show faster bits. The LEDs are active low, so invert.
+assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
+            <button class="copy" type="button" aria-label="Copy the design code">Copy</button>
+          </div>
+          <p class="why">Keep the <code class="inline">module</code> line System Builder wrote. Its name has to match the project name (<code class="inline" data-path="{N}"></code>), and pasting below it keeps the two in step. The code uses three of the wrapper&rsquo;s ports: <code class="inline">CLOCK0_50</code>, <code class="inline">KEY</code> and <code class="inline">LED</code>.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
@@ -727,15 +747,10 @@
         <div class="led" aria-hidden="true">3</div>
         <div>
           <h3>Compile</h3>
-          <p>Open the project in Quartus:</p>
+          <p>Open the project in Quartus Prime Pro:</p>
           <div class="path"><code data-path="{P}\{N}.qpf"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p>Choose <span class="ui">Processing &#9656; Start Compilation</span> and wait for <em>Full Compilation was successful</em>.</p>
-          <p>Then open the <span class="ui">Compilation Report &#9656; Flow Summary</span> and sanity-check it:</p>
-          <ul>
-            <li>A few dozen logic elements.</li>
-            <li><strong>Total pins = 68</strong> &mdash; that is 10 switches + 10 LEDs + 6 &times; 8 seven-segment lines. A different number means something was ticked wrong in step 1.</li>
-          </ul>
-          <p class="why">Warnings about undefined clocks or timing are <strong>normal here</strong> &mdash; this design has no clock. The output you need is:</p>
+          <p>Choose <span class="ui">Processing &#9656; Start Compilation</span> and wait for <em>Quartus Prime Full Compilation was successful</em>. Even a design this small takes a few minutes on Agilex 5.</p>
+          <p class="why">Some warnings are <strong>normal here</strong> &mdash; for example that the device timing is preliminary, or about wrapper ports the counter does not use. Look for red <em>Error</em> lines and <em>Critical Warning</em>s specifically. The output you need is:</p>
           <div class="path"><code data-path="{P}\output_files\{N}.sof"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
@@ -745,86 +760,77 @@
         <div class="led" aria-hidden="true">4</div>
         <div>
           <h3>Program the board</h3>
-          <p>With the board plugged in, open <span class="ui">Tools &#9656; Programmer</span>.</p>
+          <p>With the board powered and plugged in, open <span class="ui">Tools &#9656; Programmer</span>.</p>
           <ol class="walk">
             <li>
-              <p>The Programmer window opens. Check <span class="ui">Mode</span> reads <code class="inline">JTAG</code>, then click <span class="ui">Hardware Setup&hellip;</span>.</p>
+              <p>The Programmer opens with <span class="ui">No hardware</span> selected. Check <span class="ui">Mode</span> reads <code class="inline">JTAG</code>, then click <span class="ui">Hardware Setup&hellip;</span>.</p>
               <figure class="shot">
                 <a href="img/prog-1-window.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-1-window.png" width="812" height="478" loading="lazy" decoding="async"
-                       alt="The Quartus Programmer window. The Hardware Setup button at the top left is highlighted, and Mode is set to JTAG.">
+                  <img src="img/prog-1-window.png" width="1073" height="799" loading="lazy" decoding="async"
+                       alt="The Quartus Programmer window. The box beside the Hardware Setup button reads No hardware, Mode is JTAG, and the device list is empty.">
                 </a>
               </figure>
             </li>
             <li>
-              <p>Set <span class="ui">Currently selected hardware</span> to <code class="inline">USB-Blaster [USB-0]</code> and click <span class="ui">Close</span>. An empty dropdown means the driver is missing &mdash; see <a href="#help">Help</a>.</p>
+              <p>Set <span class="ui">Currently selected hardware</span> to <code class="inline">DE25-Nano [USB-1]</code> and click <span class="ui">Close</span>. The number after USB can differ on your PC. An empty list means the driver is missing &mdash; see <a href="#help">Help</a>.</p>
               <figure class="shot">
-                <a href="img/prog-2-hardware-setup.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-2-hardware-setup.png" width="550" height="368" loading="lazy" decoding="async"
-                       alt="The Hardware Setup dialog. The Currently selected hardware dropdown is highlighted and set to USB-Blaster USB-0, which is also listed in the available hardware table.">
+                <a href="img/prog-2-hardware-setup.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-2-hardware-setup.jpg" width="1203" height="877" loading="lazy" decoding="async"
+                       alt="The Hardware Setup dialog open over the Programmer. Marker 1 points at the Hardware Setup button; marker 2 at Currently selected hardware, set to DE25-Nano USB-1, which is also listed under the available hardware items.">
                 </a>
               </figure>
             </li>
             <li>
               <p>Click <span class="ui">Auto Detect</span> to scan the JTAG chain.</p>
               <figure class="shot">
-                <a href="img/prog-3-auto-detect.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-3-auto-detect.png" width="812" height="478" loading="lazy" decoding="async"
-                       alt="The Programmer window with the Auto Detect button on the left toolbar highlighted.">
+                <a href="img/prog-3-auto-detect.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-3-auto-detect.jpg" width="1204" height="873" loading="lazy" decoding="async"
+                       alt="The Programmer with DE25-Nano USB-1 selected and the Auto Detect button outlined.">
                 </a>
               </figure>
             </li>
             <li>
-              <p>Several devices share the same JTAG ID. Choose <code class="inline">10M50DA</code>.</p>
+              <p>Two devices appear: the FPGA, whose name starts <code class="inline">A5E</code>, and the <code class="inline">QSPI128Mb</code> flash behind it. The flash shows up because <code class="inline">SW5</code> is in its factory flash mode &mdash; nothing is wrong.</p>
               <figure class="shot">
-                <a href="img/prog-4-select-device.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-4-select-device.png" width="406" height="368" loading="lazy" decoding="async"
-                       alt="The Select Device dialog listing 10M50DA, 10M50DAES and 10M50DC, with 10M50DA selected.">
+                <a href="img/prog-4-detected.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-4-detected.jpg" width="1019" height="951" loading="lazy" decoding="async"
+                       alt="The Programmer after Auto Detect. The device list shows the FPGA, A5EA013BB23B, and indented below it QSPI128Mb, both with no file. The chain diagram shows the QSPI128Mb flash attached to the FPGA.">
                 </a>
               </figure>
             </li>
             <li>
-              <p>The device now shows in the chain as <code class="inline">10M50DA</code>.</p>
-              <figure class="shot">
-                <a href="img/prog-5-detected.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-5-detected.png" width="812" height="478" loading="lazy" decoding="async"
-                       alt="The Programmer window showing a detected device 10M50DA in the JTAG chain, with the file column reading none.">
-                </a>
-              </figure>
-            </li>
-            <li>
-              <p>Right-click the device and choose <span class="ui">Change File</span>.</p>
-              <figure class="shot">
-                <a href="img/prog-6-change-file.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-6-change-file.png" width="839" height="499" loading="lazy" decoding="async"
-                       alt="The Programmer window with a right-click context menu open on the device row and the Change File entry highlighted.">
-                </a>
-              </figure>
-            </li>
-            <li>
-              <p>Pick your own <code class="inline" data-path="{N}.sof"></code>, which is in:</p>
+              <p>Click the FPGA, click <span class="ui">Change File&hellip;</span> and open your own <code class="inline" data-path="{N}.sof"></code>, which is in:</p>
               <div class="path"><code data-path="{P}\output_files"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
               <figure class="shot">
-                <a href="img/prog-7-select-sof.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-7-select-sof.png" width="680" height="289" loading="lazy" decoding="async"
-                       alt="The Select New Programming File dialog browsing a folder, with a .sof file selected and the file type filter set to programming files.">
+                <a href="img/prog-5-select-sof.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-5-select-sof.jpg" width="1517" height="876" loading="lazy" decoding="async"
+                       alt="The Select New Programming File dialog over the Programmer. Numbered markers: 1 on the FPGA in the chain diagram, 2 on the Change File button, 3 on the Look in folder, 4 on a file named golden_top.sof, and 5 on the Open button.">
                 </a>
-                <figcaption>The manual shows Terasic&rsquo;s own demo file here &mdash; pick yours instead.</figcaption>
+                <figcaption>The guide opens Terasic&rsquo;s own demo file here &mdash; pick yours instead.</figcaption>
               </figure>
             </li>
             <li>
-              <p>Tick <span class="ui">Program/Configure</span> on the device row, then click <span class="ui">Start</span>.</p>
+              <p>Tick <span class="ui">Program/Configure</span> on the FPGA row &mdash; not the QSPI row &mdash; then click <span class="ui">Start</span>.</p>
               <figure class="shot">
-                <a href="img/prog-8-start.png" target="_blank" rel="noopener" title="Open full size">
-                  <img src="img/prog-8-start.png" width="812" height="478" loading="lazy" decoding="async"
-                       alt="The Programmer window with a .sof file loaded against device 10M50DAF484, the Program slash Configure checkbox ticked, and the Start button highlighted.">
+                <a href="img/prog-6-start.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-6-start.jpg" width="1165" height="876" loading="lazy" decoding="async"
+                       alt="The Programmer with a .sof file loaded against device a5eb013bb23be4sr1. Marker 1 points at the ticked Program slash Configure box on that row, marker 2 at the Start button. The QSPI128Mb row below has no file and nothing ticked.">
+                </a>
+              </figure>
+            </li>
+            <li>
+              <p>The progress bar fills to <span class="ui">100% (Successful)</span>.</p>
+              <figure class="shot">
+                <a href="img/prog-7-done.jpg" target="_blank" rel="noopener" title="Open full size">
+                  <img src="img/prog-7-done.jpg" width="1268" height="953" loading="lazy" decoding="async"
+                       alt="The Programmer with the Progress bar full and green, reading 100 percent Successful.">
                 </a>
               </figure>
             </li>
           </ol>
-          <p class="credit-line">Screenshots from the <em>DE10-Lite User Manual</em>, section 3.1. Click any of them to open full size.</p>
-          <p>Progress reaches 100% and LED <strong>D2</strong> (<code class="inline">CONF_DONE</code>) turns on. Your design is now running &mdash; flip the switches and watch.</p>
-          <p class="why">A <code class="inline">.sof</code> is <strong>volatile</strong>: it lives in the FPGA's RAM and disappears when the board loses power. That is exactly what you want while testing &mdash; just re-program after each power cycle.</p>
+          <p class="credit-line">Screenshots from the <em>DE25-Nano Getting Started Guide</em>, chapter 4. Click any of them to open full size.</p>
+          <p>LED <strong>LED10</strong> (CONF_DONE) is lit and the eight LEDs count up in binary. Hold <strong>KEY0</strong> and they count four times faster; hold <strong>KEY1</strong> and they all go dark while the counter is held at zero.</p>
+          <p class="why">A <code class="inline">.sof</code> is <strong>volatile</strong>: it lives in the FPGA&rsquo;s RAM and disappears when the board loses power. Unplug the adapter, plug it back in, and the factory demo loads from flash again &mdash; just re-program after each power cycle.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
