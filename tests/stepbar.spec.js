@@ -28,7 +28,7 @@ test('all eight light up when every step is done', async ({ page }) => {
   for (const box of await page.locator('.done-toggle input').all()) await box.check();
   await centre(step(page, 'lab', 4));
   await expect.poll(() => lit(page)).toBe('11111111');
-  await expect(page.locator('#sbbtn')).toHaveText('All 9 done');
+  await expect(page.locator('#sbbtn')).toHaveText('All 13 done');
   await expect(page.locator('#sbbtn')).toBeDisabled();
 });
 

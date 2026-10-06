@@ -15,6 +15,10 @@ const FIGURES = {
   'prog-5-select-sof.jpg': [1517, 876],
   'prog-6-start.jpg': [1165, 876],
   'prog-7-done.jpg': [1268, 953],
+  'sd-card.jpg': [593, 791],
+  'serial-ports.jpg': [828, 732],
+  'putty.png': [676, 655],
+  'linux-login.jpg': [1086, 621],
   'logo-terasic.png': [134, 48],
   'logo-altera.png': [165, 68],
 };

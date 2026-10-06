@@ -520,6 +520,7 @@
     <a href="#board">Board</a>
     <a href="#setup">Setup</a>
     <a href="#lab">Lab</a>
+    <a href="#linux">Linux</a>
     <a href="#signals">Signals</a>
     <a href="#help">Help</a>
     <span class="tally" id="tally"></span>
@@ -835,6 +836,96 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     </ol>
   </section>
 
+  <!-- ============ PHASE 3 ============ -->
+  <section id="linux" aria-labelledby="linux-h">
+    <div class="phase-head">
+      <h2 id="linux-h">Linux on the Arm cores</h2>
+      <span class="badge">Optional</span>
+    </div>
+    <p class="sub">Beside the FPGA, the DE25-Nano&rsquo;s chip has four Arm cores of its own. The microSD card in the box runs Ubuntu on them; these steps connect you to its console. The labs do not need it, but do it once to see the other half of the board.</p>
+    <div class="phase-meta">
+      <span class="count" data-count="linux"></span>
+      <button class="btn-quiet" type="button" data-reset="linux">Clear these steps</button>
+    </div>
+
+    <ol class="steps" data-phase="linux">
+      <li class="step">
+        <div class="led" aria-hidden="true">1</div>
+        <div>
+          <h3>Insert the microSD card</h3>
+          <ol>
+            <li>Unplug the 5&nbsp;V adapter.</li>
+            <li>Slide the microSD card from the box into socket <code class="inline">J8</code>, marked <span class="ui">HPS MICRO SDCARD</span>, on the <strong>underside</strong> of the board.</li>
+            <li>Plug the adapter back in. The factory design in flash starts the Arm cores, and they boot Ubuntu from the card.</li>
+          </ol>
+          <figure class="shot">
+            <a href="img/sd-card.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/sd-card.jpg" width="593" height="791" loading="lazy" decoding="async"
+                   alt="Close-up of the underside of the DE25-Nano with a microSD card pushed into the metal socket labelled J8, HPS MICRO SDCARD.">
+            </a>
+            <figcaption>The card in socket <code class="inline">J8</code>. Figure 5-1 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <p class="why">The card arrives with Ubuntu already on it. The power cycle also clears any lab design you programmed &mdash; that is expected. Lost or wiped the card? See <a href="#help">Help</a>.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">2</div>
+        <div>
+          <h3>Find the Linux COM port</h3>
+          <p>Keep the Type-C cable in <code class="inline">J2</code>: the same cable that programs the FPGA also carries the Arm cores&rsquo; serial console. Open Device Manager and expand <span class="ui">Ports (COM &amp; LPT)</span>. There are two <span class="ui">USB Serial Port</span> entries &mdash; the <strong>upper</strong> one is Linux, the lower one is wired to the FPGA.</p>
+          <figure class="shot">
+            <a href="img/serial-ports.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/serial-ports.jpg" width="828" height="732" loading="lazy" decoding="async"
+                   alt="Windows Device Manager with Ports (COM and LPT) expanded: USB Serial Port (COM7), outlined, above USB Serial Port (COM8) and a third port on COM1.">
+            </a>
+            <figcaption>Here Linux is on <code class="inline">COM7</code>; your number will differ. Figure 5-7 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <p class="why">Note the COM number &mdash; the next step needs it. No <span class="ui">USB Serial Port</span> at all means the UART FTDI driver is missing; see <a href="#help">Help</a>.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">3</div>
+        <div>
+          <h3>Open a serial terminal</h3>
+          <p>Download and run <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html">PuTTY</a>, a free terminal for Windows. In its configuration window set:</p>
+          <ul>
+            <li><span class="ui">Connection type</span>: <span class="ui">Serial</span></li>
+            <li><span class="ui">Serial line</span>: the COM number from step 2</li>
+            <li><span class="ui">Speed</span>: <code class="inline">115200</code></li>
+          </ul>
+          <p>Type a name under <span class="ui">Saved Sessions</span> and click <span class="ui">Save</span> so next time it is one click, then click <span class="ui">Open</span>.</p>
+          <figure class="shot">
+            <a href="img/putty.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/putty.png" width="676" height="655" loading="lazy" decoding="async"
+                   alt="The PuTTY Configuration window with numbered markers: 1 on Connection type Serial, 2 on Serial line COM7, 3 on Speed 115200, 4 on a saved session named de25-nano, 5 on the Save button and 6 on the Open button.">
+            </a>
+            <figcaption>The settings, in the order Terasic&rsquo;s guide numbers them. Figure 5-8 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+      <li class="step">
+        <div class="led" aria-hidden="true">4</div>
+        <div>
+          <h3>Log in to Ubuntu</h3>
+          <p>A black terminal window opens. If it stays empty, press <span class="ui">Enter</span> &mdash; Ubuntu may have finished booting before you connected. At the login prompt type <code class="inline">terasic</code>, then the password <code class="inline">123</code>. Nothing appears while you type the password; that is normal.</p>
+          <figure class="shot wide">
+            <a href="img/linux-login.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img src="img/linux-login.jpg" width="1086" height="621" loading="lazy" decoding="async"
+                   alt="PuTTY connected to COM7 showing localhost login: terasic, an empty Password line annotated 123 for pw, then Welcome to Ubuntu 22.04.3 LTS, GNU/Linux 6.12.11 aarch64, ending at the prompt terasic@localhost:~$.">
+            </a>
+            <figcaption>Logged in. Figure 5-9 from the Terasic Getting Started Guide.</figcaption>
+          </figure>
+          <p>You now have a shell on the board itself: Ubuntu 22.04 for 64-bit Arm (<code class="inline">aarch64</code>), running on the DE25-Nano&rsquo;s Arm cores, not on your PC.</p>
+          <p class="why">Before you pull the power, type <code class="inline">sudo poweroff</code> and wait a few seconds, so the card is not left half-written.</p>
+          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
+        </div>
+      </li>
+    </ol>
+  </section>
+
   <!-- ============ SIGNALS ============ -->
   <section id="signals" aria-labelledby="sig-h">
     <h2 id="sig-h">Signals</h2>
@@ -941,12 +1032,35 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     <details>
       <summary>My design disappears when I unplug the board</summary>
       <p>That is normal. Programming over JTAG sends a <code class="inline">.sof</code> into the FPGA&rsquo;s configuration RAM, which empties the moment the board loses power. At the next power-up the FPGA loads the factory demo from the QSPI flash instead, because <code class="inline">SW5</code> is set to flash mode. For lab work you just program it again &mdash; it takes seconds.</p>
-      <p>To make your own design load at power-up, it has to go into that flash as a <code class="inline">.jic</code> file converted from the <code class="inline">.sof</code>, which replaces the factory demo. Chapter 4 of Terasic&rsquo;s <em>DE25-Nano Demonstration Manual</em> walks through it.</p>
+      <p>To make your own design load at power-up, it has to go into that flash as a <code class="inline">.jic</code> file converted from the <code class="inline">.sof</code>. That replaces the factory design &mdash; including the part that starts Linux on the Arm cores. Chapter 4 of Terasic&rsquo;s <em>DE25-Nano Demonstration Manual</em> walks through it, and <a href="#help-linux">The Linux terminal stays blank</a> below says how to put the factory design back.</p>
     </details>
 
     <details>
       <summary>I do not know where Quartus is installed</summary>
       <p>In the Start menu, right-click the <span class="ui">Quartus Prime Pro</span> entry and choose <span class="ui">More &#9656; Open file location</span>. Right-click the shortcut that appears and choose <span class="ui">Open file location</span> again. You will land in a folder ending in <code class="inline">\quartus\bin64</code>. Paste that whole path into the Quartus box at the top of this page &mdash; it trims the ending for you.</p>
+    </details>
+
+    <details id="help-linux">
+      <summary>The Linux terminal stays blank</summary>
+      <ol>
+        <li>Press <span class="ui">Enter</span> &mdash; the login prompt may have gone past before you connected.</li>
+        <li>Check you opened the <strong>upper</strong> of the two <span class="ui">USB Serial Port</span> COM numbers, at speed <code class="inline">115200</code>. No <span class="ui">USB Serial Port</span> at all means the UART FTDI driver is missing &mdash; see the first item in Help.</li>
+        <li>Close PuTTY, power-cycle the board and reopen PuTTY straight away to watch Linux boot.</li>
+        <li>Check the microSD card is pushed fully into <code class="inline">J8</code>, and that <code class="inline">SW5</code> is still in its factory position (MSEL = <code class="inline">001</code>).</li>
+      </ol>
+      <p>Still nothing? If anyone has written their own <code class="inline">.jic</code> into the flash, the factory design that starts the Arm cores is gone. Copy this whole folder from Terasic&rsquo;s DE25-Nano System CD to the PC, then, with the USB-Blaster III cable connected, run <code class="inline">flash_program.bat</code> from its <code class="inline">program_qspi_flash</code> subfolder. It writes the factory design back from <code class="inline">golden_top_hps.jic</code>, one folder up, using the Quartus you installed:</p>
+      <div class="path"><code>Demonstration\SoC_FPGA\GHRD\output_files</code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+    </details>
+
+    <details>
+      <summary>I need to re-write the microSD card</summary>
+      <p>Download the <span class="ui">Linux BSP (Board Support Package): MicroSD Card Image</span> from Terasic&rsquo;s <a href="http://de25-nano.terasic.com/cd/">DE25-Nano resource page</a>, and use a card of at least 8&nbsp;GB. Then, with the free tool <a href="https://rufus.ie/">Rufus</a>:</p>
+      <ol>
+        <li>Put the card in the PC and run Rufus.</li>
+        <li>Select the image file, then the card under <span class="ui">Device</span>.</li>
+        <li>Click <span class="ui">START</span> and wait until it finishes.</li>
+      </ol>
+      <p>Writing the image erases everything on the card, so check the drive under <span class="ui">Device</span> before you start.</p>
     </details>
   </section>
 </main>
@@ -981,18 +1095,25 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
   var PHASES = {
     setup: ['install Quartus Prime Pro', 'get the free Agilex 5 licence', 'copy the System Builder',
             'connect the board', 'check it works'],
-    lab: ['create the project in System Builder', 'add the design', 'compile', 'program the board']
+    lab: ['create the project in System Builder', 'add the design', 'compile', 'program the board'],
+    linux: ['insert the microSD card', 'find the Linux COM port', 'open a serial terminal', 'log in to Ubuntu']
   };
-  var LABEL = { setup: 'Setup', lab: 'Lab workflow' };
-  var SHORT = { setup: 'Setup', lab: 'Lab' };
-  var TOTAL = PHASES.setup.length + PHASES.lab.length;
+  var ORDER = ['setup', 'lab', 'linux'];
+  var LABEL = { setup: 'Setup', lab: 'Lab workflow', linux: 'Linux' };
+  var SHORT = { setup: 'Setup', lab: 'Lab', linux: 'Linux' };
+  var TOTAL = ORDER.reduce(function (n, ph) { return n + PHASES[ph].length; }, 0);
   var KEY = 'de25nano-guide-v1';
 
   function blank(ph) { return PHASES[ph].map(function () { return false; }); }
+  function blankAll() {
+    var done = {};
+    ORDER.forEach(function (ph) { done[ph] = blank(ph); });
+    return done;
+  }
   var state = {
     typed: { q: DEF.q, p: DEF.p, n: DEF.n },
     q: DEF.q, p: DEF.p, n: DEF.n,
-    done: { setup: blank('setup'), lab: blank('lab') }
+    done: blankAll()
   };
 
   // ---------- cleaners ----------
@@ -1014,7 +1135,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
       if (typeof raw.typed.n === 'string' && raw.typed.n.trim()) { state.typed.n = raw.typed.n; state.n = cleanN(raw.typed.n); }
     }
     if (raw.done) {
-      ['setup', 'lab'].forEach(function (ph) {
+      ORDER.forEach(function (ph) {
         if (Array.isArray(raw.done[ph])) state.done[ph] = blank(ph).map(function (_, i) { return !!raw.done[ph][i]; });
       });
     }
@@ -1064,7 +1185,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
   // ---------- progress ----------
   var groups = {};
-  ['setup', 'lab'].forEach(function (ph) {
+  ORDER.forEach(function (ph) {
     groups[ph] = document.querySelectorAll('.steps[data-phase="' + ph + '"] .step');
   });
   var statusEl = document.getElementById('status');
@@ -1072,7 +1193,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
   function renderProgress() {
     var totalDone = 0;
-    ['setup', 'lab'].forEach(function (ph) {
+    ORDER.forEach(function (ph) {
       var n = 0;
       for (var i = 0; i < groups[ph].length; i++) {
         var on = state.done[ph][i];
@@ -1087,8 +1208,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
     tallyEl.textContent = totalDone + ' / ' + TOTAL;
 
-    var phase = state.done.setup.indexOf(false) !== -1 ? 'setup'
-              : state.done.lab.indexOf(false) !== -1 ? 'lab' : null;
+    var phase = ORDER.filter(function (ph) { return state.done[ph].indexOf(false) !== -1; })[0] || null;
     if (!phase) {
       statusEl.textContent = 'All ' + TOTAL + ' steps done. Your design is running on the board.';
     } else {
@@ -1099,7 +1219,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     renderBar();
   }
 
-  ['setup', 'lab'].forEach(function (ph) {
+  ORDER.forEach(function (ph) {
     Array.prototype.forEach.call(groups[ph], function (el, i) {
       el.querySelector('input').addEventListener('change', function (e) {
         state.done[ph][i] = e.target.checked;
@@ -1117,8 +1237,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     });
   });
   document.getElementById('resetall').addEventListener('click', function () {
-    state.done.setup = blank('setup');
-    state.done.lab = blank('lab');
+    state.done = blankAll();
     renderProgress();
     save();
   });
@@ -1192,7 +1311,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
   var sbBtn = document.getElementById('sbbtn');
 
   var flat = [];
-  ['setup', 'lab'].forEach(function (ph) {
+  ORDER.forEach(function (ph) {
     Array.prototype.forEach.call(groups[ph], function (el, i) { flat.push({ ph: ph, i: i, el: el }); });
   });
   var current = 0;
@@ -1233,7 +1352,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
     var s = flat[k];
     var done = isDone(s);
-    var finished = state.done.setup.indexOf(false) === -1 && state.done.lab.indexOf(false) === -1;
+    var finished = ORDER.every(function (ph) { return state.done[ph].indexOf(false) === -1; });
     showBits(finished ? 255 : k + 1);
     sbTitle.textContent = cap(PHASES[s.ph][s.i]);
     // the readout already carries the phase, so drop to the short label when space is tight

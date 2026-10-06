@@ -3,7 +3,7 @@ const { fresh } = require('./helpers');
 
 test.beforeEach(async ({ page }) => fresh(page));
 
-test('help covers the six things that go wrong', async ({ page }) => {
+test('help covers the things that go wrong', async ({ page }) => {
   await expect(page.locator('#help summary')).toHaveText([
     'Windows does not recognise the board',
     'The Programmer cannot see the board',
@@ -11,6 +11,8 @@ test('help covers the six things that go wrong', async ({ page }) => {
     'Compilation fails',
     'My design disappears when I unplug the board',
     'I do not know where Quartus is installed',
+    'The Linux terminal stays blank',
+    'I need to re-write the microSD card',
   ]);
 });
 
@@ -24,6 +26,9 @@ test('driver path follows the Quartus folder', async ({ page }) => {
 test('licence and flash answers carry the specifics', async ({ page }) => {
   await expect(page.locator('#help details').nth(2)).toContainText('SW-AGILEX-5E');
   await expect(page.locator('#help details').nth(4)).toContainText('.jic');
+  await expect(page.locator('#help details').nth(4)).toContainText('Linux');
+  await expect(page.locator('#help details').nth(6)).toContainText('flash_program.bat');
+  await expect(page.locator('#help details').nth(7)).toContainText('Rufus');
 });
 
 test('a summary opens its answer', async ({ page }) => {

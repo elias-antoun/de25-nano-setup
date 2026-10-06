@@ -33,6 +33,10 @@ FIGURES = {
     "prog-5-select-sof.jpg": (GSG, 163, (1517, 876)),      # Fig 4-6
     "prog-6-start.jpg": (GSG, 165, (1165, 876)),           # Fig 4-7
     "prog-7-done.jpg": (GSG, 169, (1268, 953)),            # Fig 4-8
+    "sd-card.jpg": (GSG, 182, (593, 791)),           # Fig 5-1, microSD card in J8
+    "serial-ports.jpg": (GSG, 209, (828, 732)),      # Fig 5-7, two USB Serial Ports
+    "putty.png": (GSG, 215, (676, 655)),             # Fig 5-8, PuTTY settings
+    "linux-login.jpg": (GSG, 222, (1086, 621)),      # Fig 5-9, Ubuntu login
 }
 EXT = {".jpg": "jpeg", ".png": "png"}
 

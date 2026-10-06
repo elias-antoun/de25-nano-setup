@@ -96,6 +96,29 @@ Warnings are normal; look for errors and critical warnings. Output lands at
 `KEY1` to clear the count. A `.sof` is **volatile**: after a power cycle the factory demo
 loads from flash again.
 
+## Linux on the Arm cores — optional
+
+Beside the FPGA the chip has four Arm cores, and the microSD card in the box runs
+**Ubuntu 22.04** (`aarch64`) on them. The labs don't need it.
+
+1. Unplug the adapter, slide the card into socket `J8` (*HPS MICRO SDCARD*) on the
+   **underside** of the board, and plug the adapter back in. The factory design in
+   flash starts the Arm cores, which boot from the card.
+2. Keep the Type-C cable in `J2`; it also carries the serial console. In Device Manager
+   ▸ **Ports (COM & LPT)** there are two **USB Serial Port** entries: the **upper** one
+   is Linux.
+3. In [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html): Connection
+   type **Serial**, Serial line = that COM port, Speed **115200** → **Open**.
+4. Press Enter if the window is empty, then log in as `terasic`, password `123`.
+   Run `sudo poweroff` before pulling the power.
+
+**Terminal stays blank?** Press Enter; check it is the upper COM port at 115200; check
+the card and `SW5` (`001`). If someone flashed their own `.jic`, copy
+`Demonstration\SoC_FPGA\GHRD\output_files` from Terasic's System CD and run
+`program_qspi_flash\flash_program.bat` to restore the factory design.
+**Re-writing the card:** download *Linux BSP: MicroSD Card Image* from
+<http://de25-nano.terasic.com/cd/> (card ≥ 8 GB) and write it with [Rufus](https://rufus.ie/).
+
 ## Signals
 
 Taken from the *DE25-Nano User Manual* (Terasic, 3 November 2025).
@@ -142,7 +165,8 @@ must sit above `endmodule`. No spaces in the path.
 
 **My design disappears when I unplug the board.** Normal — see Lab step 4. To keep a
 design across power cycles, convert the `.sof` to a `.jic` and program the QSPI flash
-(Chapter 4 of the *DE25-Nano Demonstration Manual*); that replaces the factory demo.
+(Chapter 4 of the *DE25-Nano Demonstration Manual*); that replaces the factory design,
+including the part that starts Linux — see the Linux section for how to restore it.
 
 ## Credits
 
