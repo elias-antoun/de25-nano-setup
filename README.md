@@ -27,17 +27,16 @@ steps you have finished. The text below is the same material, for reference.
    board.** Expect about 16 GB to download, and keep about 50 GB free: the downloads stay
    beside the install unless *Delete downloaded files after install* is ticked. Ashling RiscFree is
    only for the Nios V demos and is not needed. Default folder: `C:\altera_pro\25.1.1`.
-2. Get the free Agilex 5 licence. Start Quartus with the PC online; in **License Setup
-   Required** pick **Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E**, then
-   **Acquire** and **OK**. Not the 30-day evaluation. Missed it? **Tools ▸ License Setup ▸
-   Get no-cost licenses**. The licence is tied to the PC, so each PC needs its own.
-3. Download the setup zip and copy its `Tools` folder to `C:\DE25_Nano\Tools`.
+
+   Quartus Prime Pro needs a licence. For the DE25-Nano it is the free Agilex 5 E-Series
+   licence, **SW-AGILEX-5E**.
+2. Download the setup zip and copy its `Tools` folder to `C:\DE25_Nano\Tools`.
    System Builder has no installer. There is no `bin32` and no Control Panel this time.
-4. Plug the 5 V adapter into the DC jack `J11` — USB does not power the board — then the
+3. Plug the 5 V adapter into the DC jack `J11` — USB does not power the board — then the
    Type-C cable into the **lower** Type-C socket on the right edge, **USB-Blaster III**
    (`J2`). Leave the DIP switch `SW5` at its factory setting (`MSEL = 001`).
    LED `LED11` (3.3 V) lights.
-5. The factory demo loads from flash: `LED10` (CONF_DONE) lights and LEDs blink.
+4. The factory demo loads from flash: `LED10` (CONF_DONE) lights and LEDs blink.
    Device Manager shows **JTAG cables ▸ USB Blaster III**.
 
 ## Lab workflow — once per project
@@ -96,10 +95,10 @@ Warnings are normal; look for errors and critical warnings. Output lands at
 `KEY1` to clear the count. A `.sof` is **volatile**: after a power cycle the factory demo
 loads from flash again.
 
-## Linux on the Arm cores — optional
+## Linux on the Arm cores — once per board
 
 Beside the FPGA the chip has four Arm cores, and the microSD card in the box runs
-**Ubuntu 22.04** (`aarch64`) on them. The labs don't need it.
+**Ubuntu 22.04** (`aarch64`) on them.
 
 1. Unplug the adapter, slide the card into socket `J8` (*HPS MICRO SDCARD*) on the
    **underside** of the board, and plug the adapter back in. The factory design in
@@ -155,9 +154,6 @@ and both live there.
 **Programmer cannot see the board.** Adapter plugged in? Cable in the lower Type-C
 socket (`J2`)? Close any other program using the USB-Blaster III. Try another cable;
 charge-only cables have no data wires.
-
-**Quartus asks for a licence.** Acquire **SW-AGILEX-5E** in *License Setup Required*.
-An empty list means Quartus is offline or behind a proxy.
 
 **Compilation fails.** No Agilex 5 device listed → re-run the installer with Agilex 5
 device support. `CLOCK0_50`/`KEY`/`LED` undeclared → wrong System Builder ticks. Code

@@ -609,25 +609,13 @@
           </figure>
           <p><span class="ui">Install to</span> should match <a href="#cfg-h">your Quartus folder</a> above:</p>
           <div class="path"><code data-path="{Q}"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
+          <p>Quartus Prime Pro needs a licence. For the DE25-Nano it is the free Agilex 5 E-Series licence, <span class="ui">SW-AGILEX-5E</span>.</p>
           <p class="why"><strong>Agilex 5 device support is the one that catches people</strong>: without it Quartus installs quite happily and then cannot compile for the board at all. Expect about 16&nbsp;GB to download, and make sure there is about 50&nbsp;GB free: the downloaded files stay beside the installation unless you tick <span class="ui">Delete downloaded files after install</span>. Ashling RiscFree, which the Terasic guide also lists, is only for the Nios&nbsp;V processor demos &mdash; you do not need it here.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>
       <li class="step">
         <div class="led" aria-hidden="true">2</div>
-        <div>
-          <h3>Get the free Agilex 5 licence</h3>
-          <p>Quartus Prime Pro needs a licence, but the one for Agilex 5 E-Series chips &mdash; the DE25-Nano&rsquo;s &mdash; is free and takes a minute. Start Quartus Prime Pro with the PC online. The first time, the <span class="ui">License Setup Required</span> dialog opens:</p>
-          <ol>
-            <li>Pick <span class="ui">Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E</span> from the options at the bottom.</li>
-            <li>Click <span class="ui">Acquire</span>, then <span class="ui">OK</span>.</li>
-          </ol>
-          <p class="why">Do <strong>not</strong> choose <span class="ui">Evaluation (Start 30-day period)</span> &mdash; it stops working after a month. Missed the dialog? <span class="ui">Tools &#9656; License Setup</span>, then <span class="ui">Get no-cost licenses</span>, gets you to the same place. The licence is tied to this PC&rsquo;s network card, so every PC needs its own.</p>
-          <label class="done-toggle"><input type="checkbox"> Mark as done</label>
-        </div>
-      </li>
-      <li class="step">
-        <div class="led" aria-hidden="true">3</div>
         <div>
           <h3>Copy the System Builder</h3>
           <p>Extract the setup zip and copy its <code class="inline">Tools</code> folder so you end up with:</p>
@@ -637,7 +625,7 @@
         </div>
       </li>
       <li class="step">
-        <div class="led" aria-hidden="true">4</div>
+        <div class="led" aria-hidden="true">3</div>
         <div>
           <h3>Connect the board</h3>
           <ol>
@@ -664,7 +652,7 @@
         </div>
       </li>
       <li class="step">
-        <div class="led" aria-hidden="true">5</div>
+        <div class="led" aria-hidden="true">4</div>
         <div>
           <h3>Check it works</h3>
           <p>With power on, the factory demo loads from flash: <strong>LED10</strong> (CONF_DONE) lights and some of the green LEDs start blinking.</p>
@@ -840,9 +828,9 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
   <section id="linux" aria-labelledby="linux-h">
     <div class="phase-head">
       <h2 id="linux-h">Linux on the Arm cores</h2>
-      <span class="badge">Optional</span>
+      <span class="badge">Once per board</span>
     </div>
-    <p class="sub">Beside the FPGA, the DE25-Nano&rsquo;s chip has four Arm cores of its own. The microSD card in the box runs Ubuntu on them; these steps connect you to its console. The labs do not need it, but do it once to see the other half of the board.</p>
+    <p class="sub">Beside the FPGA, the DE25-Nano&rsquo;s chip has four Arm cores of its own. The microSD card in the box runs Ubuntu on them; these steps connect you to its console.</p>
     <div class="phase-meta">
       <span class="count" data-count="linux"></span>
       <button class="btn-quiet" type="button" data-reset="linux">Clear these steps</button>
@@ -1013,12 +1001,6 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     </details>
 
     <details>
-      <summary>Quartus asks for a licence</summary>
-      <p>That is the <span class="ui">License Setup Required</span> dialog from setup step 2. Pick <span class="ui">Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E</span> and click <span class="ui">Acquire</span>.</p>
-      <p>If the list of no-cost licences is empty, Quartus could not reach the internet to fetch it: connect, check any proxy settings and start Quartus again. With Quartus already open, <span class="ui">Tools &#9656; License Setup</span>, then <span class="ui">Get no-cost licenses</span>, gets you to the same place.</p>
-    </details>
-
-    <details>
       <summary>Compilation fails</summary>
       <ol>
         <li>If Quartus does not offer the Agilex 5 family or the <code class="inline">A5EB013BB23BE4SR1</code> device at all, Agilex 5 device support was never installed. Run the Quartus Prime Installer again and tick <span class="ui">Agilex 5 device support</span> &mdash; setup step 1.</li>
@@ -1093,8 +1075,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
   var DEF = { q: 'C:\\altera_pro\\25.1.1', p: 'C:\\fpga\\led_counter', n: 'led_counter' };
   var PHASES = {
-    setup: ['install Quartus Prime Pro', 'get the free Agilex 5 licence', 'copy the System Builder',
-            'connect the board', 'check it works'],
+    setup: ['install Quartus Prime Pro', 'copy the System Builder', 'connect the board', 'check it works'],
     lab: ['create the project in System Builder', 'add the design', 'compile', 'program the board'],
     linux: ['insert the microSD card', 'find the Linux COM port', 'open a serial terminal', 'log in to Ubuntu']
   };

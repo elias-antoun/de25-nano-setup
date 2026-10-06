@@ -14,21 +14,21 @@ async function centre(locator) {
 }
 
 test('the bar shows the step number on eight LEDs', async ({ page }) => {
-  await centre(step(page, 'setup', 3));
+  await centre(step(page, 'setup', 2));
   await expect(page.locator('#sbtitle')).toHaveText('Copy the System Builder');
   await expect(page.locator('#sbleds rect')).toHaveCount(8);
-  await expect.poll(() => lit(page)).toBe('00000011');
+  await expect.poll(() => lit(page)).toBe('00000010');
 
   await centre(step(page, 'lab', 2));
   await expect(page.locator('#sbtitle')).toHaveText('Add the design');
-  await expect.poll(() => lit(page)).toBe('00000111');
+  await expect.poll(() => lit(page)).toBe('00000110');
 });
 
 test('all eight light up when every step is done', async ({ page }) => {
   for (const box of await page.locator('.done-toggle input').all()) await box.check();
   await centre(step(page, 'lab', 4));
   await expect.poll(() => lit(page)).toBe('11111111');
-  await expect(page.locator('#sbbtn')).toHaveText('All 13 done');
+  await expect(page.locator('#sbbtn')).toHaveText('All 12 done');
   await expect(page.locator('#sbbtn')).toBeDisabled();
 });
 
