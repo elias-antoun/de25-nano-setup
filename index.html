@@ -524,18 +524,20 @@
   <!-- ============ BOARD ============ -->
   <section id="board" aria-labelledby="board-h">
     <h2 id="board-h">The board</h2>
-    <p class="sub">Where everything is, for when an instruction says "the USB-Blaster port" and you are staring at the hardware.</p>
+    <p class="sub">Where everything is, for when an instruction says "the USB-Blaster III port" and you are staring at the hardware.</p>
     <figure class="board">
-      <img src="img/board.png" width="1135" height="725" loading="lazy" decoding="async"
-           alt="Top view of the DE10-Lite board with labels: 2x20 GPIO and Altera MAX 10 10M50DAF484C7G across the top, Accelerometer and 4-bit resistor VGA upper right, Arduino connector, 5V power USB-Blaster and 64MB SDRAM down the left side, 5V/GND 2-pin header and six 7-segment displays along the bottom left, and ten switches, ten LEDs and two buttons along the bottom right.">
-      <figcaption>DE10-Lite, top view. Figure 1-2 from the Terasic user manual.</figcaption>
+      <img src="img/board.jpg" width="1363" height="927" loading="lazy" decoding="async"
+           alt="Top view of the DE25-Nano board with labels. Along the top: a DE-GPIO 2x20 header, the SDRAM and 1 GB of LPDDR4. Down the left edge: the DC 5V input, HDMI out, the fan connector and the MIPI connector. In the centre: the Agilex 5 SoC FPGA. Down the right edge: the HPS USB Type-C 2.0 socket, below it the USB Blaster III and HPS/FPGA UART Type-C socket, then the HPS Ethernet jack. Along the bottom: the 8-channel ADC 2x5 header, a second DE-GPIO 2x20 header, a second 1 GB LPDDR4, the QSPI flash, the HPS LED, key and reset button, eight LEDs, four switches and two keys.">
+      <figcaption>DE25-Nano, top view. Figure 2-1 from the Terasic user manual. Green labels are wired to the FPGA, orange ones to the HPS &mdash; the chip&rsquo;s built-in Arm processors &mdash; and blue ones to the whole board.</figcaption>
     </figure>
     <dl class="facts">
-      <dt>FPGA</dt><dd>Altera MAX 10, <code class="inline">10M50DAF484C7G</code></dd>
-      <dt>Inputs</dt><dd>10 slide switches (<code class="inline">SW</code>), 2 push buttons (<code class="inline">KEY</code>)</dd>
-      <dt>Outputs</dt><dd>10 red LEDs (<code class="inline">LEDR</code>), 6 seven-segment displays (<code class="inline">HEX</code>)</dd>
-      <dt>Programming</dt><dd>USB-Blaster over connector <code class="inline">J3</code>, which also powers the board</dd>
-      <dt>Status LEDs</dt><dd><code class="inline">D4</code> Power Good &middot; <code class="inline">D2</code> CONF_DONE, lights once a design is loaded</dd>
+      <dt>FPGA</dt><dd>Altera Agilex 5 SoC, <code class="inline">A5EB013BB23BE4SR1</code>, with two Arm Cortex-A76 and two Cortex-A55 cores beside the FPGA fabric</dd>
+      <dt>Inputs</dt><dd>4 slide switches (<code class="inline">SW</code>), 2 push-buttons (<code class="inline">KEY</code>)</dd>
+      <dt>Outputs</dt><dd>8 green LEDs (<code class="inline">LED</code>)</dd>
+      <dt>Programming</dt><dd>USB-Blaster III over Type-C connector <code class="inline">J2</code>, which also carries the board&rsquo;s UART</dd>
+      <dt>Power</dt><dd>5&nbsp;V adapter into the DC jack <code class="inline">J11</code> &mdash; the USB cable does not power the board</dd>
+      <dt>Status LEDs</dt><dd><code class="inline">LED11</code> 3.3&nbsp;V power &middot; <code class="inline">LED10</code> CONF_DONE, lights once a design is loaded &middot; <code class="inline">D16</code> fan alert</dd>
+      <dt>Config switch</dt><dd><code class="inline">SW5</code> (MSEL), factory-set to load the FPGA from flash at power-up. Leave it as it is.</dd>
     </dl>
   </section>
 
@@ -545,14 +547,14 @@
     <div class="fields">
       <div class="field wide">
         <label for="qdir">Quartus installation folder</label>
-        <span class="tip">The default for 25.1std is shown. Pasting a path that ends in <code class="inline">\quartus\bin64</code> also works.</span>
+        <span class="tip">The default for 25.1.1 is shown. Pasting a path that ends in <code class="inline">\quartus\bin64</code> also works.</span>
         <input id="qdir" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
       </div>
       <div class="field">
         <label for="pdir">Project folder</label>
         <span class="tip">Where System Builder writes your project.</span>
         <input id="pdir" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
-        <p class="flag" id="pflag">This path contains a space. Quartus and System Builder are unreliable with spaces in paths &mdash; use something like <code class="inline">C:\fpga\adder_top</code>.</p>
+        <p class="flag" id="pflag">This path contains a space. Quartus and System Builder are unreliable with spaces in paths &mdash; use something like <code class="inline">C:\fpga\led_counter</code>.</p>
       </div>
       <div class="field">
         <label for="pname">Project name</label>
