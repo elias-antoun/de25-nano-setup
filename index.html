@@ -293,7 +293,7 @@
   .path .copy:hover { color: var(--ink); background: var(--surface); }
   code.inline {
     background: var(--code-bg); border-radius: 4px; padding: 2px 6px;
-    font: 400 0.87em/1.4 var(--mono);
+    font: 400 0.87em/1.4 var(--mono); overflow-wrap: anywhere;
   }
   .ui { font-weight: 700; }
 
@@ -608,7 +608,7 @@
           </figure>
           <p><span class="ui">Install to</span> should match <a href="#cfg-h">your Quartus folder</a> above:</p>
           <div class="path"><code data-path="{Q}"></code><button class="copy" type="button" aria-label="Copy path">Copy</button></div>
-          <p class="why"><strong>Agilex 5 device support is the one that catches people</strong>: without it Quartus installs quite happily and then cannot compile for the board at all. Expect about 16&nbsp;GB to download and over 30&nbsp;GB on disk. Ashling RiscFree, which the Terasic guide also lists, is only for the Nios&nbsp;V processor demos &mdash; you do not need it here.</p>
+          <p class="why"><strong>Agilex 5 device support is the one that catches people</strong>: without it Quartus installs quite happily and then cannot compile for the board at all. Expect about 16&nbsp;GB to download, and make sure there is about 50&nbsp;GB free: the downloaded files stay beside the installation unless you tick <span class="ui">Delete downloaded files after install</span>. Ashling RiscFree, which the Terasic guide also lists, is only for the Nios&nbsp;V processor demos &mdash; you do not need it here.</p>
           <label class="done-toggle"><input type="checkbox"> Mark as done</label>
         </div>
       </li>

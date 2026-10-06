@@ -42,6 +42,14 @@ test('no horizontal scroll on a phone', async ({ page }) => {
   expect(bar.x + bar.width).toBeLessThanOrEqual(375);
 });
 
+test('a long project name does not widen the page on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await fresh(page);
+  await page.locator('#pname').fill('lab3_traffic_light_controller_fsm_v2');
+  const sizes = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(sizes[0]).toBeLessThanOrEqual(sizes[1]);
+});
+
 test('dark mode applies the dark palette', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await fresh(page);

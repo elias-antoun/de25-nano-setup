@@ -25,6 +25,11 @@ test('install step names Agilex 5 support and both drivers', async ({ page }) =>
   await expect(quartusRoot(page)).toHaveText('C:\\altera_pro\\25.1.1');
 });
 
+test('install step asks for the disk space the installer really needs', async ({ page }) => {
+  // The installer screenshot on this step asks for 53 GB; downloads stay beside the install.
+  await expect(step(page, 'setup', 1)).toContainText('about 50 GB free');
+});
+
 test('licence step names the no-cost SW-AGILEX-5E licence', async ({ page }) => {
   await expect(step(page, 'setup', 2)).toContainText('SW-AGILEX-5E');
   await expect(step(page, 'setup', 2)).toContainText('Get no-cost licenses');

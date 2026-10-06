@@ -24,7 +24,8 @@ steps you have finished. The text below is the same material, for reference.
    driver** and **Install USB Blaster III driver**.
 
    **Without Agilex 5 device support Quartus installs fine and cannot compile for the
-   board.** Expect about 16 GB to download and over 30 GB on disk. Ashling RiscFree is
+   board.** Expect about 16 GB to download, and keep about 50 GB free: the downloads stay
+   beside the install unless *Delete downloaded files after install* is ticked. Ashling RiscFree is
    only for the Nios V demos and is not needed. Default folder: `C:\altera_pro\25.1.1`.
 2. Get the free Agilex 5 licence. Start Quartus with the PC online; in **License Setup
    Required** pick **Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E**, then
