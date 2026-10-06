@@ -1,0 +1,189 @@
+# DE25-Nano Guide
+
+Setup files and lab instructions for the **Terasic DE25-Nano** FPGA board with
+**Quartus Prime Pro 25.1.1** on Windows.
+
+By **Elias Antoun** &mdash; Notre Dame University &ndash; Louaize.
+
+### 👉 Students: use the guide
+
+The guide runs locally for now (see *Maintainer notes*); a public link will follow.
+
+The page fills every path in for your own Quartus installation, project folder
+and project name, gives you a copy button on each one, and remembers which
+steps you have finished. The text below is the same material, for reference.
+
+---
+
+## Setup — once per PC
+
+1. Install **Quartus Prime Pro 25.1.1** for Windows with the Quartus Prime Installer.
+   It has to be Pro: the DE25-Nano's chip is an Agilex 5 (`A5EB013BB23BE4SR1`),
+   which the Lite edition does not support. Tick **Quartus Prime Pro Edition Software**,
+   **Agilex 5 device support** and, under *After-install actions*, **Install UART FTDI
+   driver** and **Install USB Blaster III driver**.
+
+   **Without Agilex 5 device support Quartus installs fine and cannot compile for the
+   board.** Expect about 16 GB to download and over 30 GB on disk. Ashling RiscFree is
+   only for the Nios V demos and is not needed. Default folder: `C:\altera_pro\25.1.1`.
+2. Get the free Agilex 5 licence. Start Quartus with the PC online; in **License Setup
+   Required** pick **Agilex 5-E Series FPGA Software enablement SW-AGILEX-5E**, then
+   **Acquire** and **OK**. Not the 30-day evaluation. Missed it? **Tools ▸ License Setup ▸
+   Get no-cost licenses**. The licence is tied to the PC, so each PC needs its own.
+3. Download the setup zip and copy its `Tools` folder to `C:\DE25_Nano\Tools`.
+   System Builder has no installer. There is no `bin32` and no Control Panel this time.
+4. Plug the 5 V adapter into the DC jack `J11` — USB does not power the board — then the
+   Type-C cable into the **lower** Type-C socket on the right edge, **USB-Blaster III**
+   (`J2`). Leave the DIP switch `SW5` at its factory setting (`MSEL = 001`).
+   LED `LED11` (3.3 V) lights.
+5. The factory demo loads from flash: `LED10` (CONF_DONE) lights and LEDs blink.
+   Device Manager shows **JTAG cables ▸ USB Blaster III**.
+
+## Lab workflow — once per project
+
+### 1. Create the project in System Builder
+
+Run `C:\DE25_Nano\Tools\SystemBuilder\DE25_Nano_SystemBuilder.exe`. It generates a
+Quartus project with every DE25-Nano pin and I/O voltage assigned.
+
+- **Project Name:** `led_counter` — this becomes the top-level entity name.
+- **System Configuration:** it opens with eight peripherals ticked. Keep **CLOCK**,
+  **Button x 2** and **LED x 8**; untick SDRAM, ADC 2x5 Header, HDMI TX, UART and
+  Switch x 4.
+- **GPIO-0 / GPIO-1 Header:** None. **Prefix Name:** blank.
+- Click **Generate** and save to a folder **with no spaces in its path**,
+  e.g. `C:\fpga\led_counter`.
+
+You get `led_counter.qpf`, `.qsf` (pins and I/O voltages), `.sdc`, `.htm` (pin table)
+and `led_counter.v`, an empty wrapper with the ports declared.
+
+### 2. Add the design
+
+Open `led_counter.v` and paste this just above `endmodule`, keeping the `module` line
+System Builder wrote:
+
+```verilog
+// 32-bit counter on the 50 MHz clock. Hold KEY1 to clear it.
+reg [31:0] count = 32'd0;
+
+always @(posedge CLOCK0_50)
+    if (!KEY[1]) count <= 32'd0;  // the buttons are active low
+    else         count <= count + 32'd1;
+
+// Hold KEY0 to show faster bits. The LEDs are active low, so invert.
+assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];
+```
+
+### 3. Compile
+
+Open `led_counter.qpf` in Quartus Prime Pro, then **Processing ▸ Start Compilation**.
+Wait for *Quartus Prime Full Compilation was successful* — a few minutes, even for this.
+Warnings are normal; look for errors and critical warnings. Output lands at
+`output_files\led_counter.sof`.
+
+### 4. Program the board
+
+**Tools ▸ Programmer**, then:
+
+1. **Hardware Setup…** → `DE25-Nano [USB-1]` → **Close**. Mode: `JTAG`.
+2. **Auto Detect**: the FPGA and the `QSPI128Mb` flash appear (the flash because `SW5`
+   is in flash mode).
+3. Select the FPGA → **Change File…** → your `.sof`.
+4. Tick **Program/Configure** on the FPGA row only → **Start** → *100% (Successful)*.
+
+`LED10` lights and the LEDs count in binary. Hold `KEY0` for four times the speed; hold
+`KEY1` to clear the count. A `.sof` is **volatile**: after a power cycle the factory demo
+loads from flash again.
+
+## Signals
+
+Taken from the *DE25-Nano User Manual* (Terasic, 3 November 2025).
+
+| Peripheral | Polarity |
+| --- | --- |
+| LEDs (`LED`) | **Active LOW** — `0` lights an LED (opposite to the DE10-Lite) |
+| Push-buttons (`KEY`) | **Active LOW** — `0` while held; debounced in hardware |
+| Slide switches (`SW`) | Up = `1`, down (toward the board edge) = `0`; not debounced |
+
+*My First FPGA* calls the LEDs active high, but its own code inverts them; the user
+manual is right. Never hand-edit I/O standards: Terasic warns that a wrong bank voltage
+can damage the board.
+
+| Signal | Pin | I/O standard |
+| --- | --- | --- |
+| `LED[0]`…`LED[7]` | `PIN_DF35`, `PIN_DJ32`, `PIN_DN22`, `PIN_DP23`, `PIN_DN25`, `PIN_DP25`, `PIN_DJ27`, `PIN_DP30` | 1.1-V |
+| `KEY[0]`, `KEY[1]` | `PIN_C8`, `PIN_C11` | 3.3-V LVCMOS |
+| `SW[0]`…`SW[3]` | `PIN_DK24`, `PIN_DD24`, `PIN_DD27`, `PIN_DF27` | 1.1-V |
+
+| Clock | Pin | |
+| --- | --- | --- |
+| `CLOCK0_50` | `PIN_DJ35` | 50 MHz, 1.1-V |
+| `CLOCK1_50` | `PIN_V16` | 50 MHz, 3.3-V LVCMOS |
+| `CLOCK2_50` | `PIN_BF23` | 50 MHz, 3.3-V LVCMOS |
+
+## Troubleshooting
+
+**Windows does not recognise the board.** Device Manager → right-click the device →
+**Update driver** → **Browse my computer** → `C:\altera_pro\25.1.1\quartus\drivers`
+with *Include subfolders* ticked. The USB-Blaster III driver needs the UART FTDI driver,
+and both live there.
+
+**Programmer cannot see the board.** Adapter plugged in? Cable in the lower Type-C
+socket (`J2`)? Close any other program using the USB-Blaster III. Try another cable;
+charge-only cables have no data wires.
+
+**Quartus asks for a licence.** Acquire **SW-AGILEX-5E** in *License Setup Required*.
+An empty list means Quartus is offline or behind a proxy.
+
+**Compilation fails.** No Agilex 5 device listed → re-run the installer with Agilex 5
+device support. `CLOCK0_50`/`KEY`/`LED` undeclared → wrong System Builder ticks. Code
+must sit above `endmodule`. No spaces in the path.
+
+**My design disappears when I unplug the board.** Normal — see Lab step 4. To keep a
+design across power cycles, convert the `.sof` to a `.jic` and program the QSPI flash
+(Chapter 4 of the *DE25-Nano Demonstration Manual*); that replaces the factory demo.
+
+## Credits
+
+Written and maintained by **Elias Antoun**, Notre Dame University &ndash; Louaize.
+
+Pin assignments, signal polarity, board photos and dialog screenshots are taken from
+Terasic's *DE25-Nano User Manual* (3 November 2025) and *DE25-Nano Getting Started
+Guide* (11 September 2025). The DE25-Nano board and the System Builder are made by
+[Terasic](https://www.terasic.com.tw/); Quartus Prime and Agilex 5 are Altera products.
+Redistributed here for coursework only; all rights remain with their owners.
+
+© 2026 Elias Antoun.
+
+---
+
+<details>
+<summary>Maintainer notes</summary>
+
+**Running it locally.** `npm run serve`, then open <http://localhost:8000/> in a
+browser on the same machine (from Windows too, through WSL's localhost forwarding).
+Everything is in `index.html`: no build step, no runtime dependencies.
+
+**Building the download.** `scripts/build-zip.sh [path to Terasic's "DE25 Nano"
+folder]` writes `downloads/DE25_Nano_Setup.zip` (git-ignored), which the page's button
+links to while it runs locally.
+
+**Tests.** `npm install`, `npx playwright install chromium`, `scripts/build-zip.sh`,
+then `npm test`. The tests serve the folder on `127.0.0.1:4173` themselves.
+
+**Figures.** `uv run --with pymupdf --with pillow python scripts/figures.py "<DE25 Nano
+folder>"` re-extracts every screenshot from the Terasic PDFs and redraws the System
+Builder outlines. It stops if a figure's size changed in a re-issued manual.
+
+**Hosting later.** Publish a GitHub release with the zip attached under the exact name
+`DE25_Nano_Setup.zip`. Change the button's `href` to
+`https://github.com/elias-antoun/de25-nano-setup/releases/latest/download/DE25_Nano_Setup.zip`,
+change `tests/download.spec.js` to match, add an `og:url` meta tag, and replace the
+"runs locally for now" line above with the public link. `.nojekyll` is already there for
+GitHub Pages.
+
+**Reusing the page for another lab.** A student changes *Project name* at the top and
+every path updates. The counter-specific parts are Lab step 1's ticks and screenshot,
+the code in Lab step 2 and the port block in Signals.
+
+</details>
