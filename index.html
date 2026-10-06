@@ -347,11 +347,6 @@
   .callout dd code.inline { background: rgba(0, 0, 0, 0.05); }
 
   h3.sig { font-size: 1.1rem; letter-spacing: -0.01em; margin: var(--s7) 0 var(--s3); }
-  .segmap { display: grid; gap: var(--s5); align-items: start; margin: 0 0 var(--s4); }
-  @media (min-width: 580px) { .segmap { grid-template-columns: 160px minmax(0, 1fr); gap: var(--s7); } }
-  .segmap svg { width: 100%; max-width: 160px; height: auto; display: block; }
-  .segfill { fill: var(--led); }
-  .seglabel { fill: var(--muted); font: 500 11px var(--mono); }
 
   table.bits { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
   table.bits th {
@@ -845,78 +840,59 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     <div class="callout">
       <h3>Get the polarity wrong and nothing looks right</h3>
       <dl>
-        <dt>The seven-segment displays are active LOW</dt>
-        <dd>They are common anode, so <code class="inline">0</code> lights a segment and <code class="inline">1</code> turns it off. This catches almost everyone: back-to-front and every digit shows its own negative.</dd>
-        <dt>The LEDs are active HIGH</dt>
-        <dd><code class="inline">1</code> on <code class="inline">LEDR</code> lights the LED &mdash; the opposite convention to the displays, on the same board.</dd>
-        <dt>Switches read UP as 1</dt>
-        <dd>Up is logic 1. Down, towards the edge of the board, is logic 0.</dd>
+        <dt>The LEDs are active LOW</dt>
+        <dd>Driving a pin <code class="inline">0</code> lights its LED and <code class="inline">1</code> turns it off &mdash; the opposite of the DE10-Lite&rsquo;s LEDs. Forget to invert and every pattern shows back to front. Terasic&rsquo;s <em>My First FPGA</em> tutorial calls them active high, but its own code inverts them; the user manual is right.</dd>
         <dt>The push-buttons are active LOW</dt>
-        <dd><code class="inline">KEY0</code> and <code class="inline">KEY1</code> sit pulled high and drop to <code class="inline">0</code> while held down. They are debounced in hardware by a Schmitt trigger, so you do not need to debounce them yourself.</dd>
+        <dd><code class="inline">KEY0</code> and <code class="inline">KEY1</code> sit at <code class="inline">1</code> and drop to <code class="inline">0</code> while held down. They are debounced in hardware by a Schmitt trigger, so they are safe to use as resets.</dd>
+        <dt>Switches read UP as 1</dt>
+        <dd>Up is logic 1; down, towards the edge of the board, is logic 0. Unlike the buttons they are <strong>not</strong> debounced.</dd>
+        <dt>Do not edit the I/O standards</dt>
+        <dd>The LEDs, the switches and <code class="inline">CLOCK0_50</code> run at 1.1&nbsp;V; the buttons and the expansion headers at 3.3&nbsp;V. System Builder writes the right standard for every pin into the <code class="inline">.qsf</code>. Terasic warns that a wrong bank voltage can damage the board, so never assign DE25-Nano pins by hand.</dd>
       </dl>
     </div>
 
-    <h3 class="sig">Which bit drives which segment</h3>
-    <div class="segmap">
-      <svg viewBox="-26 -18 104 108" role="img" aria-label="A seven-segment digit. Bit 0 is the top bar, 1 the upper right, 2 the lower right, 3 the bottom bar, 4 the lower left, 5 the upper left, 6 the middle bar, and 7 the decimal point.">
-        <polygon class="segfill" points="5.5,4 9.5,0 30.5,0 34.5,4 30.5,8 9.5,8"/>
-        <polygon class="segfill" points="36,5.5 40,9.5 40,30.5 36,34.5 32,30.5 32,9.5"/>
-        <polygon class="segfill" points="36,37.5 40,41.5 40,62.5 36,66.5 32,62.5 32,41.5"/>
-        <polygon class="segfill" points="5.5,68 9.5,64 30.5,64 34.5,68 30.5,72 9.5,72"/>
-        <polygon class="segfill" points="4,37.5 8,41.5 8,62.5 4,66.5 0,62.5 0,41.5"/>
-        <polygon class="segfill" points="4,5.5 8,9.5 8,30.5 4,34.5 0,30.5 0,9.5"/>
-        <polygon class="segfill" points="5.5,36 9.5,32 30.5,32 34.5,36 30.5,40 9.5,40"/>
-        <circle class="segfill" cx="46" cy="68" r="4"/>
-        <text class="seglabel" x="20" y="-5" text-anchor="middle">0</text>
-        <text class="seglabel" x="-5" y="24" text-anchor="end">5</text>
-        <text class="seglabel" x="46" y="24" text-anchor="start">1</text>
-        <text class="seglabel" x="20" y="26" text-anchor="middle">6</text>
-        <text class="seglabel" x="-5" y="58" text-anchor="end">4</text>
-        <text class="seglabel" x="46" y="58" text-anchor="start">2</text>
-        <text class="seglabel" x="20" y="84" text-anchor="middle">3</text>
-        <text class="seglabel" x="54" y="72" text-anchor="start">DP</text>
-      </svg>
-      <div>
-        <table class="bits">
-          <thead><tr><th scope="col">Bit</th><th scope="col">Segment</th></tr></thead>
-          <tbody>
-            <tr><td><code>HEX0[0]</code></td><td>top</td></tr>
-            <tr><td><code>HEX0[1]</code></td><td>upper right</td></tr>
-            <tr><td><code>HEX0[2]</code></td><td>lower right</td></tr>
-            <tr><td><code>HEX0[3]</code></td><td>bottom</td></tr>
-            <tr><td><code>HEX0[4]</code></td><td>lower left</td></tr>
-            <tr><td><code>HEX0[5]</code></td><td>upper left</td></tr>
-            <tr><td><code>HEX0[6]</code></td><td>middle</td></tr>
-            <tr><td><code>HEX0[7]</code></td><td>decimal point</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <p class="why">So to show a <strong>0</strong> you light every segment except the middle bar and the point, and because the displays are active low that is <code class="inline">8'hC0</code> &mdash; bits 6 and 7 high, the rest low. <code class="inline">HEX0</code> is the rightmost display and <code class="inline">HEX5</code> the leftmost.</p>
+    <h3 class="sig">LEDs, buttons and switches</h3>
+    <table class="bits">
+      <thead><tr><th scope="col">Signal</th><th scope="col">Pin</th><th scope="col">I/O standard</th></tr></thead>
+      <tbody>
+        <tr><td><code>LED[0]</code></td><td><code>PIN_DF35</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[1]</code></td><td><code>PIN_DJ32</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[2]</code></td><td><code>PIN_DN22</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[3]</code></td><td><code>PIN_DP23</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[4]</code></td><td><code>PIN_DN25</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[5]</code></td><td><code>PIN_DP25</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[6]</code></td><td><code>PIN_DJ27</code></td><td>1.1-V</td></tr>
+        <tr><td><code>LED[7]</code></td><td><code>PIN_DP30</code></td><td>1.1-V</td></tr>
+        <tr><td><code>KEY[0]</code></td><td><code>PIN_C8</code></td><td>3.3-V LVCMOS</td></tr>
+        <tr><td><code>KEY[1]</code></td><td><code>PIN_C11</code></td><td>3.3-V LVCMOS</td></tr>
+        <tr><td><code>SW[0]</code></td><td><code>PIN_DK24</code></td><td>1.1-V</td></tr>
+        <tr><td><code>SW[1]</code></td><td><code>PIN_DD24</code></td><td>1.1-V</td></tr>
+        <tr><td><code>SW[2]</code></td><td><code>PIN_DD27</code></td><td>1.1-V</td></tr>
+        <tr><td><code>SW[3]</code></td><td><code>PIN_DF27</code></td><td>1.1-V</td></tr>
+      </tbody>
+    </table>
+    <p class="why">The user manual&rsquo;s table calls the LEDs <code class="inline">LEDR</code>, but System Builder and Terasic&rsquo;s own projects name the port <code class="inline">LED</code> &mdash; the name your wrapper will have.</p>
 
     <h3 class="sig">Port names</h3>
-    <p>System Builder declares these for you in the wrapper and assigns every pin behind them. The generated <code class="inline" data-path="{N}.htm"></code> is the full pin table if you ever need it.</p>
+    <p>With the ticks from Lab step 1, System Builder declares these in the wrapper and assigns every pin behind them. The generated <code class="inline" data-path="{N}.htm"></code> is the full pin table if you ever need it.</p>
     <pre class="code">module <span data-path="{N}"></span> (
-    input  [9:0] SW,     // slide switches
-    output [9:0] LEDR,   // red LEDs
-    output [7:0] HEX0,   // rightmost display
-    output [7:0] HEX1,
-    output [7:0] HEX2,
-    output [7:0] HEX3,
-    output [7:0] HEX4,
-    output [7:0] HEX5    // leftmost display
+    input        CLOCK0_50,  // 50 MHz
+    input        CLOCK1_50,  // 50 MHz
+    input        CLOCK2_50,  // 50 MHz
+    input  [1:0] KEY,        // push-buttons, active low
+    output [7:0] LED         // green LEDs, active low
 );</pre>
 
     <h3 class="sig">Clocks</h3>
     <table class="bits">
       <thead><tr><th scope="col">Signal</th><th scope="col">Pin</th><th scope="col">Frequency</th></tr></thead>
       <tbody>
-        <tr><td><code>MAX10_CLK1_50</code></td><td><code>PIN_P11</code></td><td>50 MHz</td></tr>
-        <tr><td><code>MAX10_CLK2_50</code></td><td><code>PIN_N14</code></td><td>50 MHz</td></tr>
-        <tr><td><code>ADC_CLK_10</code></td><td><code>PIN_N5</code></td><td>10 MHz, feeds the ADC PLLs</td></tr>
+        <tr><td><code>CLOCK0_50</code></td><td><code>PIN_DJ35</code></td><td>50 MHz, 1.1-V</td></tr>
+        <tr><td><code>CLOCK1_50</code></td><td><code>PIN_V16</code></td><td>50 MHz, 3.3-V LVCMOS</td></tr>
+        <tr><td><code>CLOCK2_50</code></td><td><code>PIN_BF23</code></td><td>50 MHz, 3.3-V LVCMOS</td></tr>
       </tbody>
     </table>
-    <p class="why">The adder is pure combinational logic, which is why you leave CLOCK unticked in System Builder and why Quartus warns about undefined clocks. Anything with a register, a counter or a state machine needs one of the 50&nbsp;MHz inputs &mdash; tick <strong>CLOCK</strong> in step 1 and the port appears in the wrapper.</p>
+    <p class="why">All three come from the board&rsquo;s clock generator. The counter uses <code class="inline">CLOCK0_50</code>: at 50&nbsp;MHz, bit 22 of the count blinks about six times a second and bit 29 about once every 21 seconds, which is why the LEDs show bits 29 down to 22.</p>
   </section>
 
   <!-- ============ HELP ============ -->
