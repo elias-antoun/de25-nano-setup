@@ -203,7 +203,15 @@ minute. `.nojekyll` tells Pages to serve files as-is.
 
 **Analytics.** Cloudflare Web Analytics, with the same site token as the DE10-Lite guide;
 filter the dashboard by the path `/de25-nano-setup/` to separate the two. It is
-cookieless, and it does not run on `localhost`, so previews and test runs are not counted.
+cookieless. Neither it nor the visit log below runs on `localhost`, so previews and test
+runs are not counted.
+
+**Private visit logs.** `visit-log.js` sends each page load to a Cloudflare Worker
+(`de25-nano-visits`) that stores it in a D1 database for 30 days: IP, network provider,
+country, browser and device, an anonymous ID kept in the browser, how many guide steps
+that browser has ticked, the link it came from (`?src=…`) and load time. `?notrack` turns
+logging off for a browser (`?track` turns it back on). The Worker's source is kept
+outside this repository.
 
 **Reusing the page for another lab.** A student changes *Project name* at the top and
 every path updates. The counter-specific parts are Lab step 1's ticks and screenshot,
