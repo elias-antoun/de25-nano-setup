@@ -183,7 +183,13 @@ Redistributed here for coursework only; all rights remain with their owners.
 
 **Running it locally.** `npm run serve`, then open <http://localhost:8000/> in a
 browser on the same machine (from Windows too, through WSL's localhost forwarding).
-Everything is in `index.html`: no build step, no runtime dependencies.
+The guide itself is all in `index.html`: no build step, no runtime dependencies.
+
+**Interactions.** `ui.js` and `ui.css` add the theme toggle, search (Ctrl+K), board
+hotspots, simulated counter, undo and so on, on top of a page that works without them:
+delete their two tags from `index.html` and the guide is plain again. They are ported to
+plain JS from [ui lab](https://github.com/xevrion/ui-lab) by Yash Bavadiya (MIT, see
+`LICENSES/ui-lab-MIT.txt`). Press `?` on the page for the keyboard shortcuts.
 
 **Updating the download.** The page's button points at
 `releases/latest/download/DE25_Nano_Setup.zip`, which always resolves to the newest

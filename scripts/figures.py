@@ -55,6 +55,7 @@ BOXES = [
     (RED, (444, 276, 522, 300)),     # UART
     (RED, (608, 172, 712, 196)),     # Switch x 4
 ]
+EMPTY_BOX = (610, 200, 633, 221)     # LPDDR4-A, unticked
 
 
 def extract(doc, xref, size, ext):
@@ -87,6 +88,19 @@ def main(src):
         draw.rounded_rectangle(box, radius=4, outline=colour, width=3)
     shot.save(OUT / "system-builder.png", optimize=True)
     print("wrote system-builder.png")
+
+    # The same screenshot with the red boxes unticked, for the compare slider: the empty
+    # LPDDR4-A checkbox is copied over each ticked one. An edited picture, captioned as such.
+    done = Image.open(io.BytesIO(extract(doc(pdf), xref, size, "jpeg"))).convert("RGB")
+    empty = done.crop(EMPTY_BOX)
+    draw = ImageDraw.Draw(done)
+    for colour, (left, top, right, bottom) in BOXES:
+        if colour == RED:
+            done.paste(empty, (left + 2, top + 2))
+        else:
+            draw.rounded_rectangle((left, top, right, bottom), radius=4, outline=colour, width=3)
+    done.save(OUT / "system-builder-done.png", optimize=True)
+    print("wrote system-builder-done.png")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { fresh, step } = require('./helpers');
+const { fresh, step, hold } = require('./helpers');
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -40,7 +40,7 @@ test('linux progress survives a reload, and reset all clears it', async ({ page 
   await page.reload();
   await expect(step(page, 'linux', 3).locator('.done-toggle input')).toBeChecked();
   await expect(page.locator('#tally')).toHaveText('1 / 12');
-  await page.locator('#resetall').click();
+  await hold(page, page.locator('#resetall'), 1350);
   await expect(step(page, 'linux', 3).locator('.done-toggle input')).not.toBeChecked();
   await expect(page.locator('#tally')).toHaveText('0 / 12');
 });

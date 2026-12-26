@@ -485,6 +485,18 @@
     .path code { white-space: pre-wrap; word-break: break-all; }
   }
 </style>
+<script>
+  // A theme picked with the toggle beats the system's. Set here, before the first paint.
+  (function () {
+    var rules = document.querySelector('style').sheet.cssRules, dark;
+    for (var i = 0; i < rules.length; i++) if (rules[i].media && /prefers-color-scheme/.test(rules[i].media.mediaText)) dark = rules[i];
+    window.guideTheme = function (t) {
+      dark.media.mediaText = t === 'dark' ? 'screen' : t === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+    };
+    try { window.guideTheme(localStorage.getItem('de25nano-theme')); } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 
@@ -1052,7 +1064,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
   <p class="foot-by">Written and maintained by <strong>Elias Antoun</strong> &middot; Notre Dame University &ndash; Louaize</p>
   <!-- EDIT: add your email or office hours to the line below -->
   <p>Questions or problems? Get in touch.</p>
-  <p>The pin assignments, signal polarity, board photos and dialog screenshots on this page are taken from Terasic&rsquo;s <em>DE25-Nano User Manual</em> (3 November 2025) and <em>DE25-Nano Getting Started Guide</em> (11 September 2025). The DE25-Nano board and the System Builder are made by Terasic; Quartus Prime and Agilex 5 are Altera products. Redistributed here for coursework only.</p>
+  <p>The pin assignments, signal polarity, board photos and dialog screenshots on this page are taken from Terasic&rsquo;s <em>DE25-Nano User Manual</em> (3 November 2025) and <em>DE25-Nano Getting Started Guide</em> (11 September 2025). The DE25-Nano board and the System Builder are made by Terasic; Quartus Prime and Agilex 5 are Altera products. Redistributed here for coursework only. The interactions are adapted from <a href="https://lab.xevrion.dev/">ui lab</a> by Yash Bavadiya.</p>
   <p><button class="btn-quiet" type="button" id="resetall">Reset all progress</button></p>
   <p class="copyright">&copy; 2026 Elias Antoun</p>
 </footer>
@@ -1181,7 +1193,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
         var on = state.done[ph][i];
         if (on) n++;
         groups[ph][i].classList.toggle('done', on);
-        groups[ph][i].querySelector('input').checked = on;
+        groups[ph][i].querySelector('.done-toggle input').checked = on;
       }
       totalDone += n;
       var c = document.querySelector('.count[data-count="' + ph + '"]');
@@ -1203,7 +1215,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
 
   ORDER.forEach(function (ph) {
     Array.prototype.forEach.call(groups[ph], function (el, i) {
-      el.querySelector('input').addEventListener('change', function (e) {
+      el.querySelector('.done-toggle input').addEventListener('change', function (e) {
         state.done[ph][i] = e.target.checked;
         renderProgress();
         save();
@@ -1266,9 +1278,11 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
     var code = btn.parentElement.querySelector('code');
     var text = code.textContent;
     function ok() {
-      var was = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(function () { btn.textContent = was; }, 1500);
+      var label = btn.querySelector('.copy-label') || btn;
+      label.textContent = 'Copied';
+      btn.classList.add('copied');
+      clearTimeout(btn.copyTimer);
+      btn.copyTimer = setTimeout(function () { label.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
     }
     function fallback() {
       var range = document.createRange();
@@ -1419,6 +1433,7 @@ assign LED = KEY[0] ? ~count[29:22] : ~count[27:20];</code></pre>
   spy();
 })();
 </script>
+<script defer src="ui.js"></script>
 <script defer src="visit-log.js" data-endpoint="https://de25-nano-visits.eyantoun.workers.dev/visit"></script>
 <!-- Cloudflare Web Analytics, with the same site token as the DE10-Lite guide. Skipped on
      localhost so that local previews and test runs are not counted as visitors. -->

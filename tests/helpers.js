@@ -19,4 +19,13 @@ function pageErrors(page) {
   return errors;
 }
 
-module.exports = { KEY, fresh, step, pageErrors };
+// Press and hold, for the controls that ask for it.
+async function hold(page, locator, ms) {
+  await locator.scrollIntoViewIfNeeded();
+  await locator.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+module.exports = { KEY, fresh, step, pageErrors, hold };
