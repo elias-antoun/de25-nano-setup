@@ -174,6 +174,12 @@ test('board dots stay on their parts at phone width with a card open', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('on a phone no nav link shows past the step counter', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  const gap = await page.evaluate(() => document.querySelector('.subnav-inner').getBoundingClientRect().right - document.querySelector('.tally.has-odo').getBoundingClientRect().right);
+  expect(Math.round(gap)).toBe(0);
+});
+
 test('a screenshot opens enlarged, closes with Escape, and leaves Ctrl+click to the browser', async ({ page }) => {
   const link = step(page, 'setup', 1).locator('figure.shot a');
   await link.click();

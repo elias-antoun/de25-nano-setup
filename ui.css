@@ -45,6 +45,8 @@
 .subnav-inner.has-pill a { position: relative; z-index: 1; }
 .subnav-inner.has-pill a[aria-current="true"], .subnav-inner.has-pill a:hover { background: transparent; }
 .nav-tools { flex: none; display: flex; align-items: center; gap: 2px; padding: 0 10px 0 4px; }
+/* The counter sticks to the row's right edge: no padding there for links to show through. */
+@media (max-width: 1039px) { .subnav-inner { padding-right: 0; } .tally.has-odo { padding-right: 10px; } }
 @media (min-width: 1040px) { .tally.has-odo { background: none; box-shadow: none; } .nav-tools { position: absolute; right: 12px; top: 0; bottom: 0; } }
 .tool {
   width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--r1);
