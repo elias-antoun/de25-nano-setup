@@ -2,13 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 
-const ZIP = path.join(__dirname, '..', 'downloads', 'DE25_Nano_Setup.zip');
+const DOWNLOADS = path.join(__dirname, '..', 'downloads');
 
-test('the setup zip is served where the button points', async ({ page, request }) => {
-  expect(fs.existsSync(ZIP), 'build it first: scripts/build-zip.sh').toBe(true);
+// The release asset has to carry exactly the name the button asks for.
+test('build-zip.sh builds the file the download button asks for', async ({ page }) => {
   await page.goto('/');
   const href = await page.locator('a.download').getAttribute('href');
-  const res = await request.get('/' + href);
-  expect(res.status()).toBe(200);
-  expect((await res.body()).subarray(0, 2).toString()).toBe('PK');
+  expect(href).toMatch(/^https:\/\/github\.com\/elias-antoun\/de25-nano-setup\/releases\/latest\/download\//);
+  const zip = path.join(DOWNLOADS, href.split('/').pop());
+  expect(fs.existsSync(zip), 'build it first: scripts/build-zip.sh').toBe(true);
+  const body = fs.readFileSync(zip);
+  expect(body.subarray(0, 2).toString()).toBe('PK');
+  expect(body.includes('Tools/SystemBuilder/DE25_Nano_SystemBuilder.exe')).toBe(true);
 });

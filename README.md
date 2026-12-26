@@ -7,7 +7,7 @@ By **Elias Antoun** &mdash; Notre Dame University &ndash; Louaize.
 
 ### 👉 Students: use the guide
 
-The guide runs locally for now (see *Maintainer notes*); a public link will follow.
+**<https://elias-antoun.github.io/de25-nano-setup/>**
 
 The page fills every path in for your own Quartus installation, project folder
 and project name, gives you a copy button on each one, and remembers which
@@ -30,7 +30,7 @@ steps you have finished. The text below is the same material, for reference.
 
    Quartus Prime Pro needs a licence. For the DE25-Nano it is the free Agilex 5 E-Series
    licence, **SW-AGILEX-5E**.
-2. Download the setup zip and copy its `Tools` folder to `C:\DE25_Nano\Tools`.
+2. Download the setup zip from [Releases](../../releases/latest) and copy its `Tools` folder to `C:\DE25_Nano\Tools`.
    System Builder has no installer. There is no `bin32` and no Control Panel this time.
 3. Plug the 5 V adapter into the DC jack `J11` — USB does not power the board — then the
    Type-C cable into the **lower** Type-C socket on the right edge, **USB-Blaster III**
@@ -185,9 +185,11 @@ Redistributed here for coursework only; all rights remain with their owners.
 browser on the same machine (from Windows too, through WSL's localhost forwarding).
 Everything is in `index.html`: no build step, no runtime dependencies.
 
-**Building the download.** `scripts/build-zip.sh [path to Terasic's "DE25 Nano"
-folder]` writes `downloads/DE25_Nano_Setup.zip` (git-ignored), which the page's button
-links to while it runs locally.
+**Updating the download.** The page's button points at
+`releases/latest/download/DE25_Nano_Setup.zip`, which always resolves to the newest
+release. `scripts/build-zip.sh [path to Terasic's "DE25 Nano" folder]` builds
+`downloads/DE25_Nano_Setup.zip` (git-ignored); attach it to a new release under that
+exact name and the link never changes.
 
 **Tests.** `npm install`, `npx playwright install chromium`, `scripts/build-zip.sh`,
 then `npm test`. The tests serve the folder on `127.0.0.1:4173` themselves.
@@ -196,18 +198,12 @@ then `npm test`. The tests serve the folder on `127.0.0.1:4173` themselves.
 folder>"` re-extracts every screenshot from the Terasic PDFs and redraws the System
 Builder outlines. It stops if a figure's size changed in a re-issued manual.
 
-**Analytics.** Cloudflare Web Analytics, with the same site token as the DE10-Lite guide
-(`b46c673f…`). It is cookieless and collects no personal data. The tag is skipped on
-`localhost`/`127.0.0.1`, so local previews and test runs are not counted. Once the page
-is hosted under `elias-antoun.github.io/de25-nano-setup/`, filter the dashboard by that
-path to separate it from the DE10-Lite numbers.
+**Hosting.** GitHub Pages serves the root of `main`; push and it redeploys within a
+minute. `.nojekyll` tells Pages to serve files as-is.
 
-**Hosting later.** Publish a GitHub release with the zip attached under the exact name
-`DE25_Nano_Setup.zip`. Change the button's `href` to
-`https://github.com/elias-antoun/de25-nano-setup/releases/latest/download/DE25_Nano_Setup.zip`,
-change `tests/download.spec.js` to match, add an `og:url` meta tag, and replace the
-"runs locally for now" line above with the public link. `.nojekyll` is already there for
-GitHub Pages.
+**Analytics.** Cloudflare Web Analytics, with the same site token as the DE10-Lite guide;
+filter the dashboard by the path `/de25-nano-setup/` to separate the two. It is
+cookieless, and it does not run on `localhost`, so previews and test runs are not counted.
 
 **Reusing the page for another lab.** A student changes *Project name* at the top and
 every path updates. The counter-specific parts are Lab step 1's ticks and screenshot,
